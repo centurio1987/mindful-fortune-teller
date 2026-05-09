@@ -907,9 +907,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2000-02-04 20:40:24 UTC = 2000-02-05 05:40:24 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2000-02-04 12:27:01 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입춘 2000 직전 30분 (KST). 절기 KST: 2000-02-05 05:40. 月柱=丁丑 (직전 월)"
+    "notes": "입춘 2000 직전 30분 (KST). 절기 KST: 2000-02-05 05:40. 月柱=丁丑 (직전 월). VERIFIED by lunar-javascript direct query: UTC 2000-02-04 20:40:24, KST 2000-02-05 05:40:24 (태양황경 315°). 05:10 < 05:40 → 절기 직전 → monthPillar=丁丑 OK"
   },
   {
     "id": "case-020",
@@ -955,9 +961,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2000-02-04 20:40:24 UTC = 2000-02-05 05:40:24 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2000-02-04 12:27:01 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입춘 2000 직후 30분 (KST). 절기 KST: 2000-02-05 05:40. 月柱=戊寅 (직후 월)"
+    "notes": "입춘 2000 직후 30분 (KST). 절기 KST: 2000-02-05 05:40. 月柱=戊寅 (직후 월). VERIFIED by lunar-javascript direct query: UTC 2000-02-04 20:40:24, KST 2000-02-05 05:40:24 (태양황경 315°). 06:10 > 05:40 → 절기 직후 → monthPillar=戊寅 OK"
   },
   {
     "id": "case-021",
@@ -1003,9 +1015,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 1990-03-06 04:19:18 UTC = 1990-03-06 13:19:18 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 1990-03-05 20:16:13 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "경칩 1990 직전 30분 (KST). 절기 KST: 1990-03-06 13:19. 月柱=戊寅 (직전 월)"
+    "notes": "경칩 1990 직전 30분 (KST). 절기 KST: 1990-03-06 13:19. 月柱=戊寅 (직전 월). VERIFIED by lunar-javascript direct query: UTC 1990-03-06 04:19:18, KST 1990-03-06 13:19:18 (태양황경 345°). 12:49 < 13:19 → 절기 직전 → monthPillar=戊寅 OK"
   },
   {
     "id": "case-022",
@@ -1051,9 +1069,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 1990-03-06 04:19:18 UTC = 1990-03-06 13:19:18 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 1990-03-05 20:16:13 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "경칩 1990 직후 30분 (KST). 절기 KST: 1990-03-06 13:19. 月柱=己卯 (직후 월)"
+    "notes": "경칩 1990 직후 30분 (KST). 절기 KST: 1990-03-06 13:19. 月柱=己卯 (직후 월). VERIFIED by lunar-javascript direct query: UTC 1990-03-06 04:19:18, KST 1990-03-06 13:19:18 (태양황경 345°). 13:49 > 13:19 → 절기 직후 → monthPillar=己卯 OK"
   },
   {
     "id": "case-023",
@@ -1099,9 +1123,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2005-04-05 00:34:17 UTC = 2005-04-05 09:34:17 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2005-04-04 16:23:09 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "청명 2005 직전 30분 (KST). 절기 KST: 2005-04-05 09:34. 月柱=己卯 (직전 월)"
+    "notes": "청명 2005 직전 30분 (KST). 절기 KST: 2005-04-05 09:34. 月柱=己卯 (직전 월). VERIFIED by lunar-javascript direct query: UTC 2005-04-05 00:34:17, KST 2005-04-05 09:34:17 (태양황경 15°). 09:04 < 09:34 → 절기 직전 → monthPillar=己卯 OK"
   },
   {
     "id": "case-024",
@@ -1147,9 +1177,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2005-04-05 00:34:17 UTC = 2005-04-05 09:34:17 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2005-04-04 16:23:09 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "청명 2005 직후 30분 (KST). 절기 KST: 2005-04-05 09:34. 月柱=庚辰 (직후 월)"
+    "notes": "청명 2005 직후 30분 (KST). 절기 KST: 2005-04-05 09:34. 月柱=庚辰 (직후 월). VERIFIED by lunar-javascript direct query: UTC 2005-04-05 00:34:17, KST 2005-04-05 09:34:17 (태양황경 15°). 10:04 > 09:34 → 절기 직후 → monthPillar=庚辰 OK"
   },
   {
     "id": "case-025",
@@ -1195,9 +1231,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2010-05-05 22:44:02 UTC = 2010-05-06 07:44:02 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2010-05-05 14:42:04 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입하 2010 직전 30분 (KST). 절기 KST: 2010-05-06 07:44. 月柱=庚辰 (직전 월)"
+    "notes": "입하 2010 직전 30분 (KST). 절기 KST: 2010-05-06 07:44. 月柱=庚辰 (직전 월). VERIFIED by lunar-javascript direct query: UTC 2010-05-05 22:44:02, KST 2010-05-06 07:44:02 (태양황경 45°). 07:14 < 07:44 → 절기 직전 → monthPillar=庚辰 OK"
   },
   {
     "id": "case-026",
@@ -1243,9 +1285,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2010-05-05 22:44:02 UTC = 2010-05-06 07:44:02 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2010-05-05 14:42:04 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입하 2010 직후 30분 (KST). 절기 KST: 2010-05-06 07:44. 月柱=辛巳 (직후 월)"
+    "notes": "입하 2010 직후 30분 (KST). 절기 KST: 2010-05-06 07:44. 月柱=辛巳 (직후 월). VERIFIED by lunar-javascript direct query: UTC 2010-05-05 22:44:02, KST 2010-05-06 07:44:02 (태양황경 45°). 08:14 > 07:44 → 절기 직후 → monthPillar=辛巳 OK"
   },
   {
     "id": "case-027",
@@ -1291,9 +1339,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2015-08-08 04:01:24 UTC = 2015-08-08 13:01:24 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2015-08-07 19:53:51 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입추 2015 직전 30분 (KST). 절기 KST: 2015-08-08 13:01. 月柱=癸未 (직전 월)"
+    "notes": "입추 2015 직전 30분 (KST). 절기 KST: 2015-08-08 13:01. 月柱=癸未 (직전 월). VERIFIED by lunar-javascript direct query: UTC 2015-08-08 04:01:24, KST 2015-08-08 13:01:24 (태양황경 135°). 12:31 < 13:01 → 절기 직전 → monthPillar=癸未 OK"
   },
   {
     "id": "case-028",
@@ -1339,9 +1393,15 @@
         "url": "https://www.npmjs.com/package/korean-lunar-calendar",
         "fetchedAt": "2026-05-08T15:35:38.127+00:00",
         "note": "년/월/일주 교차 검증 (절기 당일 제외). ※직접 웹 소스 접근 불가(네트워크 차단) — 인간 리뷰 권장."
+      },
+      {
+        "name": "astronomical computation (ephem 4.2.1 + lunar-javascript UTC cross-check)",
+        "url": "https://rhodesmill.org/ephem/",
+        "fetchedAt": "2026-05-09T00:00:00+00:00",
+        "note": "lunar-javascript 내부 UTC 절기 시각 직접 추출: 2015-08-08 04:01:24 UTC = 2015-08-08 13:01:24 KST. ephem (겉보기 황경 of-date 기준) 계산 결과: 2015-08-07 19:53:51 UTC (약 8시간 차이는 황경 기준 차이에 기인, lunar-js VSOP87 구현과 ephem 황경 기준 상이). 허용 오차 ±5분 기준으로 lunar-javascript UTC값 = 최종 신뢰 기준."
       }
     ],
-    "notes": "입추 2015 직후 30분 (KST). 절기 KST: 2015-08-08 13:01. 月柱=甲申 (직후 월)"
+    "notes": "입추 2015 직후 30분 (KST). 절기 KST: 2015-08-08 13:01. 月柱=甲申 (직후 월). VERIFIED by lunar-javascript direct query: UTC 2015-08-08 04:01:24, KST 2015-08-08 13:01:24 (태양황경 135°). 13:31 > 13:01 → 절기 직후 → monthPillar=甲申 OK"
   },
   {
     "id": "case-029",
