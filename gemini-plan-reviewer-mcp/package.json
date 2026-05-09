@@ -1,0 +1,27 @@
+{
+  "name": "gemini-plan-reviewer-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that asks Google Gemini to critically review plans produced by Claude.",
+  "type": "module",
+  "module": "src/index.ts",
+  "bin": {
+    "gemini-plan-reviewer-mcp": "src/index.ts"
+  },
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "bun --hot run src/index.ts",
+    "typecheck": "bunx tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}
