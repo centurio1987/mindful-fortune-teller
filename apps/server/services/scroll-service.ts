@@ -9,10 +9,10 @@ import * as userRepo from "../repositories/user-repo";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-/** Returns the user's scroll with chapters. Creates scroll if first visit. */
+/** Returns the user's scroll with chapters and their pages. */
 export function getScroll(
   userId: string
-): (ScrollOfDestiny & { chapters: ScrollChapter[] }) | null {
+): (ScrollOfDestiny & { chapters: (ScrollChapter & { pages: ScrollPage[] })[] }) | null {
   return scrollRepo.findByUser(userId);
 }
 
@@ -32,6 +32,14 @@ export function initializeScroll(userId: string): ScrollOfDestiny & { chapters: 
 
   const scroll = scrollRepo.createScroll(userId, partnerId);
   return { ...scroll, chapters: [] };
+}
+
+/**
+ * Initializes scroll + generates prologue page (S-SD-1).
+ * Called once during onboarding after first fortune is revealed.
+ */
+export async function initScrollWithPrologue(userId: string): Promise<ScrollPage> {
+  return triggerNewPage(userId, null, "온보딩 완료 — 타고난 운명의 서두");
 }
 
 /** Returns a chapter with its pages. Ownership verified via scroll lookup. */
@@ -62,7 +70,7 @@ export function getChapter(
  */
 export async function triggerNewPage(
   userId: string,
-  conversationId: string,
+  conversationId: string | null,
   triggerEventName: string | null
 ): Promise<ScrollPage> {
   // Get or create scroll
@@ -88,7 +96,7 @@ export async function triggerNewPage(
       scrollId: scrollData.id,
       chapterType: "prologue",
       title: "서두",
-      theme: null,
+      theme: "etc",
       chapterOrder: 0,
     });
     scrollRepo.markHasPrologue(scrollData.id);
@@ -158,11 +166,12 @@ export async function triggerNewPage(
   return page;
 }
 
-/** Records user reaction to a scroll page. */
+/** Records user reaction to a scroll page. Any field set to `undefined`
+ * is left untouched in storage (partial update — see scroll-repo). */
 export function recordPageReaction(
   pageId: string,
   userId: string,
-  reaction: ScrollPage["userReaction"],
+  reaction: ScrollPage["userReaction"] | undefined,
   feedback?: string | null,
   emotion?: string | null
 ): void {

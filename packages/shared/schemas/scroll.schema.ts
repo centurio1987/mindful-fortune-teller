@@ -39,8 +39,11 @@ export const TriggerScrollRequestSchema = z.object({
   suggestedEventName: z.string().min(1).max(200),
 });
 
+// P027 supports "소감·감정 태그 남기기" (S-SD-5 step 4) — emotion tag alone is valid,
+// reaction is the soul-reflection field set on P028. All three are optional/nullable so
+// callers can update any subset.
 export const PageReactionRequestSchema = z.object({
-  reaction: z.enum(["accept", "want_change", "silent"]),
+  reaction: z.enum(["accept", "want_change", "silent"]).nullable().optional(),
   feedback: z.string().max(500).nullable().optional(),
   emotion: z
     .enum(["happy", "sad", "angry", "fearful", "calm", "lethargic", "love"])

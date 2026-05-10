@@ -2,7 +2,11 @@
   <!-- P027: Scroll page detail (S-SD-3, S-SD-5) -->
   <!-- ADR: No content editing — user can only add emotion tag and reaction -->
   <div class="page-detail-page">
-    <AppHeader />
+    <AppHeader>
+      <template #left>
+        <button type="button" class="page-detail-page__back" :aria-label="ko.common.back" @click="goBack">‹</button>
+      </template>
+    </AppHeader>
     <div v-if="isLoading" class="page-detail-page__loading">
       <LoadingSpinner size="md" />
     </div>
@@ -25,10 +29,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useAuthStore } from "../../stores/auth";
+import { ko } from "../../copy/ko";
 
 const route = useRoute();
 const router = useRouter();
@@ -47,18 +52,19 @@ const page = ref<ScrollPage | null>(null);
 const chapterTitle = ref("");
 const isLoading = ref(true);
 const selectedEmotion = ref<string | null>(null);
+let reflectionTimer: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(async () => {
   if (!authStore.accessToken) return;
   try {
-    const data = await apiFetch<{ page: ScrollPage; chapter: { title: string } }>(
-      `/scroll/${chapterId}/${pageId}`,
+    const data = await apiFetch<{ page: ScrollPage; chapterTitle: string }>(
+      `/scroll/pages/${pageId}`,
       { token: authStore.accessToken }
     );
     page.value = data.page;
-    chapterTitle.value = data.chapter?.title ?? "";
+    chapterTitle.value = data.chapterTitle ?? "";
     // S-SD-3: auto-navigate to reflection page after reading
-    setTimeout(() => {
+    reflectionTimer = setTimeout(() => {
       void router.push(`/scroll/reflection?chapterId=${chapterId}&pageId=${pageId}`);
     }, 8000);
   } catch {
@@ -68,13 +74,24 @@ onMounted(async () => {
   }
 });
 
+onUnmounted(() => {
+  if (reflectionTimer !== null) clearTimeout(reflectionTimer);
+});
+
+function goBack() {
+  if (reflectionTimer !== null) clearTimeout(reflectionTimer);
+  router.back();
+}
+
+// S-SD-5 #4: P027 only saves the emotion tag. The soul-reflection (accept/want_change/silent)
+// is captured separately on P028 — sending it here would overwrite a later choice.
 async function saveReaction(emotion: string) {
   if (!authStore.accessToken) return;
   selectedEmotion.value = emotion;
   try {
-    await apiFetch(`/scroll/${chapterId}/pages/${pageId}/reaction`, {
+    await apiFetch(`/scroll/pages/${pageId}/reaction`, {
       method: "POST",
-      body: JSON.stringify({ reaction: "positive", emotion }),
+      body: JSON.stringify({ emotion }),
       token: authStore.accessToken,
     });
   } catch {
@@ -84,6 +101,24 @@ async function saveReaction(emotion: string) {
 </script>
 
 <style scoped>
+.page-detail-page__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.page-detail-page__back:hover {
+  color: var(--color-accent-gold);
+}
+
 .page-detail-page {
   min-height: 100vh;
   display: flex;

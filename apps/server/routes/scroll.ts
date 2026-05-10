@@ -13,6 +13,18 @@ export async function handleGetScroll(req: BunRequest): Promise<Response> {
   return apiSuccess(scroll);
 }
 
+/** POST /api/v1/scroll/init — initialize scroll + generate prologue (S-SD-1, onboarding) */
+export async function handleInitScroll(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  try {
+    const page = await scrollService.initScrollWithPrologue(userId);
+    return apiSuccess({ page }, 201);
+  } catch (err) {
+    const e = err as { code?: ErrorCode; status?: number; message?: string };
+    return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
+  }
+}
+
 /** GET /api/v1/scroll/chapters — list chapters with main/sub hierarchy */
 export async function handleGetScrollChapters(req: BunRequest): Promise<Response> {
   const { userId } = await verifyAuth(req);
@@ -59,7 +71,7 @@ export async function handleGetScrollPages(req: BunRequest): Promise<Response> {
   return apiSuccess(result);
 }
 
-/** GET /api/v1/scroll/pages/:pageId — single page detail (marks readAt) */
+/** GET /api/v1/scroll/pages/:pageId — single page detail (marks readAt) + chapter title */
 export async function handleGetScrollPage(
   req: BunRequest<"/api/v1/scroll/pages/:pageId">
 ): Promise<Response> {
@@ -68,7 +80,8 @@ export async function handleGetScrollPage(
 
   try {
     const page = scrollService.getPage(pageId, userId);
-    return apiSuccess(page);
+    const chapter = scrollService.getChapter(page.chapterId, userId);
+    return apiSuccess({ page, chapterTitle: chapter.title });
   } catch (err) {
     const e = err as { code?: ErrorCode; status?: number; message?: string };
     return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
@@ -122,12 +135,13 @@ export async function handlePageReaction(
     return apiError("INVALID_INPUT", parsed.error.issues[0]?.message ?? "Validation failed");
 
   try {
+    // Preserve undefined → "leave field untouched" semantics (P027 emotion-only save).
     scrollService.recordPageReaction(
       pageId,
       userId,
       parsed.data.reaction,
-      parsed.data.feedback ?? null,
-      parsed.data.emotion ?? null
+      parsed.data.feedback,
+      parsed.data.emotion
     );
     return apiSuccess(null);
   } catch (err) {

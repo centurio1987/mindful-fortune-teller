@@ -94,15 +94,19 @@ function getChaptersForScroll(scrollId: string): ScrollChapter[] {
     .map(rowToChapter);
 }
 
-/** Finds a user's scroll with its chapters. Returns null if no scroll exists. */
+/** Finds a user's scroll with its chapters (each including their pages). Returns null if no scroll exists. */
 export function findByUser(
   userId: string
-): (ScrollOfDestiny & { chapters: ScrollChapter[] }) | null {
+): (ScrollOfDestiny & { chapters: (ScrollChapter & { pages: ScrollPage[] })[] }) | null {
   const row = getDb()
     .query<ScrollRow, [string]>("SELECT * FROM ScrollOfDestiny WHERE userId = ?")
     .get(userId);
   if (!row) return null;
-  return { ...rowToScroll(row), chapters: getChaptersForScroll(row.id) };
+  const chapters = getChaptersForScroll(row.id).map((chapter) => ({
+    ...chapter,
+    pages: getPagesForChapter(chapter.id),
+  }));
+  return { ...rowToScroll(row), chapters };
 }
 
 /** Finds a single chapter with its pages. Returns null if not found. */
@@ -200,17 +204,36 @@ export function createPage(input: CreatePageInput): ScrollPage {
   return rowToPage(row);
 }
 
-/** Records user reaction to a scroll page. */
+/** Records user reaction to a scroll page.
+ *
+ * `undefined` for any field means "leave existing value alone" (partial update);
+ * pass an explicit `null` to clear it. P027 emotion-only saves should pass
+ * `reaction === undefined` to avoid overwriting a later P028 reflection.
+ */
 export function recordPageReaction(
   pageId: string,
-  reaction: ScrollPage["userReaction"],
+  reaction: ScrollPage["userReaction"] | undefined,
   feedback?: string | null,
   emotion?: string | null
 ): void {
-  getDb().run(
-    "UPDATE ScrollPage SET userReaction = ?, userFeedback = ?, userEmotion = ?, readAt = COALESCE(readAt, datetime('now')) WHERE id = ?",
-    [reaction, feedback ?? null, emotion ?? null, pageId]
-  );
+  const sets: string[] = [];
+  const params: (string | null)[] = [];
+  if (reaction !== undefined) {
+    sets.push("userReaction = ?");
+    params.push(reaction);
+  }
+  if (feedback !== undefined) {
+    sets.push("userFeedback = ?");
+    params.push(feedback);
+  }
+  if (emotion !== undefined) {
+    sets.push("userEmotion = ?");
+    params.push(emotion);
+  }
+  if (sets.length === 0) return;
+  sets.push("readAt = COALESCE(readAt, datetime('now'))");
+  params.push(pageId);
+  getDb().run(`UPDATE ScrollPage SET ${sets.join(", ")} WHERE id = ?`, params);
 }
 
 /** Finds a page by ID. */
