@@ -1,0 +1,100 @@
+/* styles/tokens.css — design token CSS variables */
+/* TODO: fill in all tokens based on design concept */
+
+:root {
+  /* ---- Colors ---- */
+  /* Primary — mystical dark background */
+  --color-bg-base: #0a0a14;
+  --color-bg-surface: #12121f;
+  --color-bg-elevated: #1a1a2e;
+
+  /* Accent — fortune gold */
+  --color-accent-gold: #c9a84c;
+  --color-accent-gold-light: #e8c97a;
+  --color-accent-gold-dim: #7a6330;
+
+  /* Partner colors (per partner, placeholders) */
+  --color-partner-ara: #b8d4e8; /* 아라 — 달빛 파랑 */
+  --color-partner-lua: #e8c4d4; /* 루아 — 장미 핑크 */
+  --color-partner-sena: #c4d4b8; /* 세나 — 자연 초록 */
+  --color-partner-oro: #e8d4b8; /* 오로 — 따뜻한 호박 */
+  --color-partner-nai: #d4b8e8; /* 나이 — 신비 보라 */
+
+  /* Text */
+  --color-text-primary: #f0ede8;
+  --color-text-secondary: #a09890;
+  --color-text-muted: #605850;
+
+  /* Status */
+  --color-success: #4caf82;
+  --color-error: #e85050;
+  --color-warning: #e8a050;
+
+  /* Emotion palette */
+  --color-emotion-happy: #ffd700;
+  --color-emotion-sad: #6495ed;
+  --color-emotion-angry: #ff4500;
+  --color-emotion-fearful: #9370db;
+  --color-emotion-calm: #90ee90;
+  --color-emotion-lethargic: #a9a9a9;
+  --color-emotion-love: #ff69b4;
+
+  /* ---- Typography ---- */
+  --font-family-base: "Noto Sans KR", system-ui, sans-serif;
+  --font-family-display: "Noto Serif KR", Georgia, serif;
+  --font-family-mono: "JetBrains Mono", monospace;
+
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-base: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-size-3xl: 1.875rem; /* 30px */
+  --font-size-4xl: 2.25rem; /* 36px */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-base: 1.6;
+  --line-height-loose: 1.8;
+
+  /* ---- Spacing ---- */
+  --spacing-1: 0.25rem; /* 4px */
+  --spacing-2: 0.5rem; /* 8px */
+  --spacing-3: 0.75rem; /* 12px */
+  --spacing-4: 1rem; /* 16px */
+  --spacing-5: 1.25rem; /* 20px */
+  --spacing-6: 1.5rem; /* 24px */
+  --spacing-8: 2rem; /* 32px */
+  --spacing-10: 2.5rem; /* 40px */
+  --spacing-12: 3rem; /* 48px */
+  --spacing-16: 4rem; /* 64px */
+
+  /* ---- Border radius ---- */
+  --radius-sm: 0.25rem;
+  --radius-base: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* ---- Shadows ---- */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-base: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-glow-gold: 0 0 20px rgba(201, 168, 76, 0.4);
+
+  /* ---- Transitions ---- */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* ---- Z-index ---- */
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}

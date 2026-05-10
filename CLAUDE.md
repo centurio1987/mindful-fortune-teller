@@ -33,74 +33,104 @@ test("hello world", () => {
 
 ## Frontend
 
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
+**Vue 3 + Bun**을 채택한다. Vite는 사용하지 않는다.
 
-Server:
+- 프레임워크: **Vue 3** (Composition API + `<script setup lang="ts">`)
+- 번들러: **Bun.build()** (bun-plugin-vue로 SFC 컴파일)
+- 서버: **Bun.serve()** — SSR + API를 단일 프로세스에서 처리
+- 스타일: **Vanilla CSS** (CSS 변수 기반 디자인 토큰)
+- 상태관리: **Pinia** (프로젝트 시작부터 사용)
 
-```ts#index.ts
-import index from "./index.html"
+### SSR 서버 패턴
+
+```ts#apps/server/main.ts
+import { renderToString } from "vue/server-renderer";
+import { createSSRApp } from "./ssr-app";   // createSSRApp 팩토리
 
 Bun.serve({
   routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
+    // SSR — 모든 페이지 진입점
+    "/": async (req) => {
+      const { app, pinia } = createSSRApp();
+      const html = await renderToString(app);
+      const state = JSON.stringify(pinia.state.value);
+      return new Response(
+        `<!DOCTYPE html>
+        <html lang="ko">
+          <head><meta charset="UTF-8" /><title>마음챙김 포춘텔러</title>
+          <link rel="stylesheet" href="/assets/style.css" /></head>
+          <body>
+            <div id="app">${html}</div>
+            <script>window.__PINIA_STATE__=${state}</script>
+            <script type="module" src="/assets/client.js"></script>
+          </body>
+        </html>`,
+        { headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
     },
+
+    // 정적 에셋 서빙
+    "/assets/:file": async (req) => {
+      const file = Bun.file(`./dist/${req.params.file}`);
+      return new Response(file);
+    },
+
+    // REST API — 도메인별 라우트 모듈에서 주입
+    "/api/v1/*": apiRouter,
   },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
+  development: process.env.NODE_ENV !== "production",
+});
 ```
 
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
+### 클라이언트 진입점 (하이드레이션)
 
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
+```ts#apps/web/src/client.ts
+import { createSSRApp } from "vue";
+import { createPinia } from "pinia";
+import App from "./App.vue";
+import router from "./router";
 
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
+const pinia = createPinia();
+// SSR 상태 복원
+if (window.__PINIA_STATE__) {
+  pinia.state.value = window.__PINIA_STATE__;
 }
 
-root.render(<Frontend />);
+const app = createSSRApp(App);
+app.use(router).use(pinia).mount("#app");
 ```
 
-Then, run index.ts
+### SFC 예시
+
+```vue#apps/web/src/pages/TodayPage.vue
+<script setup lang="ts">
+import { useTodayFortune } from "@/composables/useTodayFortune";
+
+const { fortune, reveal } = useTodayFortune();
+</script>
+
+<template>
+  <div class="today-page">
+    <FortuneCard :fortune="fortune" @reveal="reveal" />
+  </div>
+</template>
+
+<style scoped>
+.today-page {
+  background: var(--color-mystic-bg);
+}
+</style>
+```
+
+### 빌드
 
 ```sh
-bun --hot ./index.ts
+# 클라이언트 번들 빌드 (bun-plugin-vue 필요)
+bun build apps/web/src/client.ts --outdir dist/assets --target browser
+
+# 개발 서버 (HMR은 Bun.serve dev 모드 활용)
+bun --hot apps/server/main.ts
 ```
 
 For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+

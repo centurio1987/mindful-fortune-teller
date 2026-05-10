@@ -1,6 +1,6 @@
 /**
  * 한국 표준시 변경 이력
- * 
+ *
  * UTC 오프셋 변천:
  *   ~ 1908-03-31:  LMT (서울 경도 126.978° → UTC+8:27:52, 약 UTC+8h28m)
  *   1908-04-01 ~ 1911-12-31: KST = UTC+8:30
@@ -32,7 +32,7 @@ export interface KSTEra {
   /** 시작 날짜 (YYYYMMDD 정수, 포함) */
   from: number;
   /** 종료 날짜 (YYYYMMDD 정수, 포함). 0 = 현재까지 */
-  to:   number;
+  to: number;
   /** UTC 오프셋 (분) */
   offsetMin: number;
   label: string;
@@ -40,26 +40,26 @@ export interface KSTEra {
 
 /** KST 역사 테이블 (시간 오름차순) */
 export const KST_ERAS: KSTEra[] = [
-  { from: 19080401, to: 19111231, offsetMin:  8*60+30, label: 'KST+8:30 (1908-1911)' },
-  { from: 19120101, to: 19540320, offsetMin:  9*60,    label: 'JST+9:00 (1912-1954)' },
-  { from: 19540321, to: 19610809, offsetMin:  8*60+30, label: 'KST+8:30 (1954-1961)' },
-  { from: 19610810, to: 0,        offsetMin:  9*60,    label: 'KST+9:00 (1961-현재)' },
+  { from: 19080401, to: 19111231, offsetMin: 8 * 60 + 30, label: "KST+8:30 (1908-1911)" },
+  { from: 19120101, to: 19540320, offsetMin: 9 * 60, label: "JST+9:00 (1912-1954)" },
+  { from: 19540321, to: 19610809, offsetMin: 8 * 60 + 30, label: "KST+8:30 (1954-1961)" },
+  { from: 19610810, to: 0, offsetMin: 9 * 60, label: "KST+9:00 (1961-현재)" },
 ];
 
 /** 서머타임(KDT) 기간 테이블 */
 export const DST_PERIODS = [
-  { from: 19480601, to: 19480912, offsetMin: 10*60 },
-  { from: 19490403, to: 19490910, offsetMin: 10*60 },
-  { from: 19500401, to: 19500909, offsetMin: 10*60 },
-  { from: 19510506, to: 19510908, offsetMin: 10*60 },
-  { from: 19550505, to: 19550908, offsetMin: 9*60+30 },  // UTC+9:30 (KST=UTC+8:30 + DST 1h)
-  { from: 19560520, to: 19560929, offsetMin: 9*60+30 },
-  { from: 19570505, to: 19570921, offsetMin: 9*60+30 },
-  { from: 19580504, to: 19580920, offsetMin: 9*60+30 },
-  { from: 19590503, to: 19590919, offsetMin: 9*60+30 },
-  { from: 19600501, to: 19600917, offsetMin: 9*60+30 },
-  { from: 19870510, to: 19871011, offsetMin: 10*60 },
-  { from: 19880508, to: 19881009, offsetMin: 10*60 },
+  { from: 19480601, to: 19480912, offsetMin: 10 * 60 },
+  { from: 19490403, to: 19490910, offsetMin: 10 * 60 },
+  { from: 19500401, to: 19500909, offsetMin: 10 * 60 },
+  { from: 19510506, to: 19510908, offsetMin: 10 * 60 },
+  { from: 19550505, to: 19550908, offsetMin: 9 * 60 + 30 }, // UTC+9:30 (KST=UTC+8:30 + DST 1h)
+  { from: 19560520, to: 19560929, offsetMin: 9 * 60 + 30 },
+  { from: 19570505, to: 19570921, offsetMin: 9 * 60 + 30 },
+  { from: 19580504, to: 19580920, offsetMin: 9 * 60 + 30 },
+  { from: 19590503, to: 19590919, offsetMin: 9 * 60 + 30 },
+  { from: 19600501, to: 19600917, offsetMin: 9 * 60 + 30 },
+  { from: 19870510, to: 19871011, offsetMin: 10 * 60 },
+  { from: 19880508, to: 19881009, offsetMin: 10 * 60 },
 ];
 
 function dateInt(y: number, m: number, d: number): number {

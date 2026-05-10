@@ -12,6 +12,7 @@
  * Optional env: GEMINI_MODEL (default: gemini-2.5-pro)
  */
 
+import { GoogleGenAI } from "@google/genai";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -19,7 +20,6 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { GoogleGenAI } from "@google/genai";
 
 // ---------- config ----------------------------------------------------------
 
@@ -31,7 +31,7 @@ if (!API_KEY) {
   // We log to stderr (not stdout) because stdout is the MCP transport.
   console.error(
     "[gemini-plan-reviewer-mcp] FATAL: GEMINI_API_KEY env var is not set.\n" +
-      "Get one at https://aistudio.google.com/apikey",
+      "Get one at https://aistudio.google.com/apikey"
   );
   process.exit(1);
 }
@@ -130,20 +130,19 @@ function buildUserPrompt(args: ReviewPlanArgs): string {
   const parts: string[] = [];
 
   if (args.context && args.context.trim().length > 0) {
-    parts.push("## Background context\n\n" + args.context.trim());
+    parts.push(`## Background context\n\n${args.context.trim()}`);
   }
 
   if (args.focus && args.focus.length > 0) {
     parts.push(
-      "## Reviewer focus areas\n\nWeight these areas extra heavily in your review (but still cover everything):\n" +
-        args.focus.map((f) => `- ${f}`).join("\n"),
+      `## Reviewer focus areas\n\nWeight these areas extra heavily in your review (but still cover everything):\n${args.focus.map((f) => `- ${f}`).join("\n")}`
     );
   }
 
-  parts.push("## Plan to review\n\n" + args.plan.trim());
+  parts.push(`## Plan to review\n\n${args.plan.trim()}`);
 
   parts.push(
-    "Now produce the review using the framework defined in your system instruction. Be direct and specific.",
+    "Now produce the review using the framework defined in your system instruction. Be direct and specific."
   );
 
   return parts.join("\n\n---\n\n");
@@ -162,7 +161,7 @@ async function callGemini(model: string, userPrompt: string): Promise<string> {
   const text = response.text;
   if (!text || text.trim().length === 0) {
     throw new Error(
-      "Gemini returned an empty response. This sometimes happens on safety filters or quota errors — try again or switch model.",
+      "Gemini returned an empty response. This sometimes happens on safety filters or quota errors — try again or switch model."
     );
   }
   return text;
@@ -191,16 +190,13 @@ async function reviewPlan(args: ReviewPlanArgs): Promise<string> {
         return formatOutput(
           review,
           FALLBACK_MODEL,
-          `Note: ${requestedModel} hit a quota/rate limit, automatically retried with ${FALLBACK_MODEL}.`,
+          `Note: ${requestedModel} hit a quota/rate limit, automatically retried with ${FALLBACK_MODEL}.`
         );
       } catch (fallbackErr) {
-        const fmsg =
-          fallbackErr instanceof Error
-            ? fallbackErr.message
-            : String(fallbackErr);
+        const fmsg = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr);
         throw new Error(
           `Gemini review failed on both ${requestedModel} and ${FALLBACK_MODEL}.\n` +
-            `Primary error: ${message}\nFallback error: ${fmsg}`,
+            `Primary error: ${message}\nFallback error: ${fmsg}`
         );
       }
     }
@@ -208,14 +204,10 @@ async function reviewPlan(args: ReviewPlanArgs): Promise<string> {
   }
 }
 
-function formatOutput(
-  review: string,
-  model: string,
-  note?: string,
-): string {
+function formatOutput(review: string, model: string, note?: string): string {
   const header = `# Gemini plan review (${model})\n`;
   const noteBlock = note ? `\n> ${note}\n` : "";
-  return header + noteBlock + "\n" + review.trim() + "\n";
+  return `${header + noteBlock}\n${review.trim()}\n`;
 }
 
 // ---------- MCP server wiring ----------------------------------------------
@@ -229,7 +221,7 @@ const server = new Server(
     capabilities: {
       tools: {},
     },
-  },
+  }
 );
 
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -288,9 +280,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error(
-    `[gemini-plan-reviewer-mcp] ready on stdio (model: ${DEFAULT_MODEL})`,
-  );
+  console.error(`[gemini-plan-reviewer-mcp] ready on stdio (model: ${DEFAULT_MODEL})`);
 }
 
 main().catch((err) => {

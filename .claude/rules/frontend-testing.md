@@ -1,3 +1,11 @@
+---
+paths:
+  - "apps/web/**/*.test.ts"
+  - "apps/web/**/*.stories.ts"
+  - "apps/web/tests/**/*.ts"
+  - "apps/web/bunfig.toml"
+---
+
 # 프론트엔드 테스트 신뢰도 가이드
 
 > **대상 환경:** Vue 3 + Bun  
@@ -9,6 +17,8 @@
 ## 1. 핵심 원칙
 
 ### 1.1 구현이 아니라 동작을 테스트한다
+
+> 원칙 → CONVENTIONS.md §9. 아래는 Vue 컴포넌트 관점의 구체 예시.
 
 테스트는 "어떻게 만들었는가"가 아니라 "무엇을 하는가"를 검증해야 한다.
 
@@ -36,6 +46,8 @@ expect(formatDate(fixedDate)).toBe('2024-01-15')
 ```
 
 ### 1.3 테스트는 서로 독립적이어야 한다
+
+> 독립성 원칙 → CONVENTIONS.md §9. 아래는 Vue Test Utils 환경에서의 적용 방법.
 
 실행 순서에 무관하게 각 테스트가 통과해야 한다. 공유 상태를 `beforeEach`로 초기화한다.
 
@@ -208,6 +220,9 @@ global.fetch = mock(() => Promise.resolve({ json: async () => ({ price: 100 }) }
 
 ### 5.2 Pinia 스토어 모킹
 
+> 테스트 픽스처 목적이므로 `$patch` 직접 조작을 허용한다.  
+> 프로덕션 컴포넌트 코드에서는 반드시 composable을 경유한다 (CONVENTIONS.md §4-2).
+
 ```ts
 import { createPinia, setActivePinia } from 'pinia'
 import { useUserStore } from '@/stores/user'
@@ -359,6 +374,17 @@ export const FilledAndSubmitted: StoryObj<typeof FormComponent> = {
 
 ## 8. 컴포저블(Composable) 테스트
 
+컴포저블이 Pinia 스토어를 내부에서 사용하는 경우 `setActivePinia(createPinia())`를 `beforeEach`에서 호출해야 한다. (패턴 → §5.2)
+
+```ts
+import { beforeEach } from 'bun:test'
+import { createPinia, setActivePinia } from 'pinia'
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+})
+```
+
 컴포저블은 `mount` 없이 직접 테스트할 수 있다.
 
 ```ts
@@ -450,6 +476,8 @@ expect(wrapper.find('[data-testid="cta"]').attributes('href')).toBe('/signup')
 
 ## 10. 테스트 파일 구조
 
+> 전체 디렉터리 구조 → ARCHITECTURE.md §3. 아래는 테스트 파일이 추가된 부분만 발췌.
+
 ```
 src/
 ├── components/
@@ -465,7 +493,7 @@ src/
     └── user.test.ts              # 스토어 단위 테스트
 ```
 
-테스트 파일은 대상 파일과 같은 디렉토리에 위치시킨다. `__tests__` 폴더로 분리하지 않는다.
+> 파일 위치 규칙 → CONVENTIONS.md §2 (`*.test.ts`, 대상과 같은 폴더). `__tests__` 분리 금지.
 
 ---
 
@@ -484,7 +512,7 @@ bun test UserCard.test.ts
 # 감시 모드 (개발 중)
 bun test --watch
 
-# 커버리지 리포트
+# 커버리지 리포트 (수치 기준 → backend-test-reliability-guide.md §6)
 bun test --coverage
 ```
 

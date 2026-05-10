@@ -12,7 +12,7 @@
  */
 
 /** 서울 기본 위치 */
-export const SEOUL = { name: '서울', lat: 37.5665, lon: 126.9780 };
+export const SEOUL = { name: "서울", lat: 37.5665, lon: 126.978 };
 
 /**
  * 경도(도)로부터 UTC 오프셋(분) 계산.
@@ -45,9 +45,9 @@ export function applyLMT(
 ): { hour: number; minute: number; dayOffset: number } {
   const totalMin = kstHour * 60 + kstMin + lmtCorrectionMin;
   const dayOffset = totalMin < 0 ? -1 : totalMin >= 24 * 60 ? 1 : 0;
-  const normalMin  = ((totalMin % (24 * 60)) + 24 * 60) % (24 * 60);
+  const normalMin = ((totalMin % (24 * 60)) + 24 * 60) % (24 * 60);
   return {
-    hour:   Math.floor(normalMin / 60),
+    hour: Math.floor(normalMin / 60),
     minute: normalMin % 60,
     dayOffset,
   };

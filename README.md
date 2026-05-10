@@ -45,28 +45,6 @@
 
 ---
 
-## 🗂 디렉터리 구조 (예정)
-
-```
-mindful-fortune/
-├── client/               # React 프론트엔드
-│   ├── src/
-│   │   ├── components/   # UI 컴포넌트
-│   │   ├── pages/        # 화면 단위
-│   │   └── hooks/        # 커스텀 훅
-│   └── index.html
-├── server/               # Express 백엔드
-│   ├── routes/           # API 라우트
-│   ├── services/         # 비즈니스 로직 (Claude API 등)
-│   └── db/               # SQLite 스키마 & 쿼리
-├── ARCHITECTURE.md
-├── CLAUDE.md
-├── TASKS.md
-└── README.md
-```
-
----
-
 ## 🚀 로컬 실행 방법
 
 ```bash

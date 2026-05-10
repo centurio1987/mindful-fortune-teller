@@ -1,9 +1,19 @@
 {
   "name": "wrtn-assignment",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "dev:server": "bun --hot apps/server/main.ts",
+    "build:web": "bun build apps/web/src/client.ts --outdir dist/assets --target browser",
+    "migrate": "bun apps/server/db/migrate.ts"
+  },
   "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
     "@types/bun": "latest"
   },
   "peerDependencies": {
