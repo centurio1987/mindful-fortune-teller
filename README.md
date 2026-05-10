@@ -7,7 +7,7 @@
 ## 앱 화면
 ![demo1](demo-images/demo1.png)
 ![demo2](demo-images/demo2.png)
-<video controls src="화면 기록 2026-05-10 오후 11.07.57.mov" title="Title"></video>
+![demo3](demo-images/demo3.gif)
 
 ## 📖 프로젝트 개요
 
@@ -59,6 +59,11 @@
 ## 주요 개발 Artifacts
 - [규칙](.claude/rules)
 - [설계](design)
+
+## AI와 한 일
+- 제품 정의 - 제품 디자인 전 과정에서 소통을 통해 AI가 이해하기에 최적 전략과 Artifact 형식을 소통, 합의하고 완성된 Artifact를 통해 수행을 맡김
+- subagent와 subagent를 총괄하는 orchestrator를 생성하고, 태스크를 정의 한 후, 파이프라인화 하여 수행
+- 화면에서 직접 앱을 테스트 하고, 발견한 증상을, 여러 세션을 통해 빠르게 QA 병렬 수행
 
 ## 🚀 로컬 실행 방법
 
