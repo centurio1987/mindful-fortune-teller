@@ -52,7 +52,12 @@ import {
   handlePageReaction,
   handleTriggerScroll,
 } from "../../routes/scroll";
-import { handleGetMe, handlePatchMe, handlePostBasicInfo } from "../../routes/users";
+import {
+  handleGetMe,
+  handleMarkMirrorVisited,
+  handlePatchMe,
+  handlePostBasicInfo,
+} from "../../routes/users";
 
 // Full schema for integration tests
 const SCHEMA = `
@@ -65,6 +70,7 @@ CREATE TABLE IF NOT EXISTS User (
   birthTimeUnknown INTEGER NOT NULL DEFAULT 0, gender TEXT NOT NULL DEFAULT 'F',
   selectedPartnerId TEXT, onboardingCompleted INTEGER NOT NULL DEFAULT 0,
   onboardingStep TEXT NOT NULL DEFAULT 'partner_select',
+  mirrorOnboardingVisited INTEGER NOT NULL DEFAULT 0,
   speechTonePreference TEXT NOT NULL DEFAULT 'formal',
   speechToneUserInitiated INTEGER NOT NULL DEFAULT 0,
   createdAt TEXT NOT NULL DEFAULT (datetime('now')), updatedAt TEXT NOT NULL DEFAULT (datetime('now'))
@@ -221,6 +227,9 @@ const routes: Record<string, Record<string, RouteHandler>> = {
   "/api/v1/auth/logout": { POST: handleLogout },
   "/api/v1/users/me": { GET: handleGetMe as RouteHandler, PATCH: handlePatchMe as RouteHandler },
   "/api/v1/users/me/basic-info": { POST: handlePostBasicInfo as RouteHandler },
+  "/api/v1/users/me/onboarding/mirror-visited": {
+    POST: handleMarkMirrorVisited as RouteHandler,
+  },
   "/api/v1/partners": { GET: handleGetPartners as RouteHandler },
   "/api/v1/partners/select": { PUT: handleSelectPartner as RouteHandler },
   "/api/v1/partners/speech-tone": { PATCH: handleUpdateSpeechTone as RouteHandler },

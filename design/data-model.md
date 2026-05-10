@@ -295,3 +295,35 @@ AI 파트너가 작성한 운명의 서 개별 페이지. `content`에 산문 �
 
 ### FortuneNotification
 운명의 서 변화 알림, 운세 알림, 저널 알람 등 모든 알림을 통합 관리한다. `isPersistent`로 헤더 상시 인디케이터(persistent)와 일회성 토스트(one-time)를 구분한다.
+
+---
+
+# 개정 (Revisions)
+
+## User.mirrorOnboardingVisited.v1 — 2026-05-10
+> 기반: `User` 엔티티 (본문 §엔티티 설명 — `User`)
+> 사유: `product-definition/scenario/first-contact/SCENARIO.md` §이탈·재개 정책 line 58·96이
+>      "거울 4영역(P006)에서 이탈한 경우 → 다음 진입 시 더 묻지 않고 메인 화면으로 안착"을
+>      명시하지만 기존 `User.onboardingStep` 상태 머신만으로는 "거울 단계를 한 번이라도 거쳤는가"를
+>      구분할 수 없어 시나리오 정합이 깨졌다. 거울 진입 이력을 별도 컬럼으로 보존한다.
+> 영향: `User` 테이블 스키마, `packages/shared/types/user.ts`, `apps/server/repositories/user-repo.ts`,
+>      `apps/server/services/user-service.ts` (markMirrorOnboardingVisited),
+>      `apps/server/routes/users.ts` (POST /users/me/onboarding/mirror-visited),
+>      `apps/web/src/composables/useOnboardingFlow.ts` (재개 분기), Splash·Register 라우터 가드.
+> 컨펌: 2026-05-10 사용자
+
+**추가 컬럼**
+
+| 컬럼 | 타입 | 기본 | 의미 |
+|---|---|---|---|
+| `mirrorOnboardingVisited` | INTEGER (0/1) | 0 | 사용자가 P006(거울 4영역) 단계를 한 번이라도 거쳤는가. 스킵·일부 입력·전부 입력 어느 쪽이든 페이지를 떠나는 시점에 1로 마킹. 한 번 1이 되면 되돌아가지 않는다. |
+
+**전이 의미**
+
+- `onboardingStep === "mirror"` AND `mirrorOnboardingVisited === false` → 다음 진입 시 P006(거울 4영역)으로 재개.
+- `onboardingStep === "mirror"` AND `mirrorOnboardingVisited === true` → 다음 진입 시 메인(P010)으로 안착. 이후 이탈한 거울 영역은 [소울메이트](../product-definition/scenario/soul-mate/SCENARIO.md) 등 다른 시나리오에서 자연 누적.
+- `onboardingStep === "completed"` → P008 서두 챕터 작성 직후 진입하는 종착 상태. 첫만남 종료.
+
+**API 신설**
+
+`POST /api/v1/users/me/onboarding/mirror-visited` — `mirrorOnboardingVisited`를 1로 마킹. 멱등.

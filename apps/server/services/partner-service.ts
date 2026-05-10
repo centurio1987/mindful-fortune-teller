@@ -2,6 +2,7 @@ import type { AIPartner, UserPartnerRelation } from "@wrtn/shared";
 // apps/server/services/partner-service.ts — partner selection & intimacy business logic
 import * as partnerRepo from "../repositories/partner-repo";
 import * as userRepo from "../repositories/user-repo";
+import { advanceOnboardingStep } from "./user-service";
 
 /** Returns all 5 AI partners. */
 export function getPartners(): AIPartner[] {
@@ -55,6 +56,11 @@ export function selectPartner(
     selectedPartnerId: partnerId,
     speechTonePreference,
   });
+
+  // Single API resolves both P002 (card swipe) and P003 (intimacy) — advance both steps.
+  // S-FC §이탈·재개: server step is the source of truth for "다음 진입 시 어디부터 재개할지".
+  advanceOnboardingStep(userId, "intimacy");
+  advanceOnboardingStep(userId, "basic_info");
 
   return relation;
 }

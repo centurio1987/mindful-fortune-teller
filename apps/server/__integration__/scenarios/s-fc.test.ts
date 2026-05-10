@@ -3,7 +3,7 @@
  * 출처: product-definition/scenario/first-contact/SCENARIO.md
  */
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { authHeader, authedJson, registerUser } from "../helpers/seed";
+import { authHeader, authedJson, registerUser, registerUserWithPartner } from "../helpers/seed";
 import { type TestServer, createTestServer } from "../helpers/test-server";
 
 let server: TestServer;
@@ -157,6 +157,115 @@ test("S-FC 7: 토큰 갱신 (refresh token rotation)", async () => {
   expect(refreshBody.data.refreshToken).toBeTruthy();
   // New refresh token issued (rotation)
   expect(refreshBody.data.refreshToken).not.toBe(user.refreshToken);
+});
+
+test("S-FC §이탈·재개: 파트너 선택 → onboardingStep이 basic_info까지 진행", async () => {
+  // S-FC.1+2: 카드 스와이프(P002) + 친밀도(P003)는 단일 API로 결정 → basic_info까지 점프
+  const user = await registerUserWithPartner(server.fetch);
+
+  const meRes = await server.fetch("/api/v1/users/me", {
+    method: "GET",
+    headers: authHeader(user.accessToken),
+  });
+  const meBody = (await meRes.json()) as {
+    ok: boolean;
+    data: { onboardingStep: string; mirrorOnboardingVisited: boolean };
+  };
+  expect(meBody.ok).toBe(true);
+  expect(meBody.data.onboardingStep).toBe("basic_info");
+  expect(meBody.data.mirrorOnboardingVisited).toBe(false);
+});
+
+test("S-FC §이탈·재개: 기본 정보 저장 → onboardingStep이 mirror로 진행", async () => {
+  const user = await registerUserWithPartner(server.fetch);
+
+  await server.fetch("/api/v1/users/me/basic-info", {
+    method: "POST",
+    ...authedJson(user.accessToken, {
+      name: "테스트",
+      birthDate: "1995-01-01",
+      birthCalendarType: "solar",
+      birthTimeUnknown: true,
+      gender: "female",
+    }),
+  });
+
+  const meRes = await server.fetch("/api/v1/users/me", {
+    method: "GET",
+    headers: authHeader(user.accessToken),
+  });
+  const meBody = (await meRes.json()) as {
+    ok: boolean;
+    data: { onboardingStep: string; mirrorOnboardingVisited: boolean };
+  };
+  expect(meBody.data.onboardingStep).toBe("mirror");
+  expect(meBody.data.mirrorOnboardingVisited).toBe(false);
+});
+
+test("S-FC §이탈·재개: 거울 visited 마킹 → 다음 진입 시 메인 안착 분기 가능", async () => {
+  // line 96: "거울 4영역에서 이탈한 경우 → 다음 진입 시 더 묻지 않고 메인 화면으로 안착"
+  const user = await registerUserWithPartner(server.fetch);
+
+  // basic_info 저장 → mirror 단계
+  await server.fetch("/api/v1/users/me/basic-info", {
+    method: "POST",
+    ...authedJson(user.accessToken, {
+      name: "테스트",
+      birthDate: "1995-01-01",
+      birthCalendarType: "solar",
+      birthTimeUnknown: true,
+      gender: "female",
+    }),
+  });
+
+  // 거울 페이지를 한 번 거침 (스킵 또는 진행) → visited 마킹
+  const visitRes = await server.fetch("/api/v1/users/me/onboarding/mirror-visited", {
+    method: "POST",
+    headers: authHeader(user.accessToken),
+  });
+  const visitBody = (await visitRes.json()) as {
+    ok: boolean;
+    data: { mirrorOnboardingVisited: boolean; onboardingStep: string };
+  };
+  expect(visitBody.ok).toBe(true);
+  expect(visitBody.data.mirrorOnboardingVisited).toBe(true);
+  expect(visitBody.data.onboardingStep).toBe("mirror"); // P008 전이라 mirror 유지
+
+  // GET /me에서도 동일하게 노출
+  const meRes = await server.fetch("/api/v1/users/me", {
+    method: "GET",
+    headers: authHeader(user.accessToken),
+  });
+  const meBody = (await meRes.json()) as {
+    ok: boolean;
+    data: { onboardingStep: string; mirrorOnboardingVisited: boolean };
+  };
+  expect(meBody.data.onboardingStep).toBe("mirror");
+  expect(meBody.data.mirrorOnboardingVisited).toBe(true);
+});
+
+test("S-FC §이탈·재개: visited 마킹은 멱등 (반복 호출 OK)", async () => {
+  const user = await registerUserWithPartner(server.fetch);
+  await server.fetch("/api/v1/users/me/basic-info", {
+    method: "POST",
+    ...authedJson(user.accessToken, {
+      name: "테스트",
+      birthDate: "1995-01-01",
+      birthCalendarType: "solar",
+      birthTimeUnknown: true,
+      gender: "female",
+    }),
+  });
+
+  for (let i = 0; i < 3; i++) {
+    const res = await server.fetch("/api/v1/users/me/onboarding/mirror-visited", {
+      method: "POST",
+      headers: authHeader(user.accessToken),
+    });
+    const body = (await res.json()) as { ok: boolean; data: { mirrorOnboardingVisited: boolean } };
+    expect(body.ok).toBe(true);
+    expect(body.data.mirrorOnboardingVisited).toBe(true);
+  }
 });
 
 test("S-FC 8: 로그아웃 후 토큰 무효화", async () => {

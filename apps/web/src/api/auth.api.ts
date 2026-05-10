@@ -8,6 +8,8 @@ export async function register(data: RegisterInput) {
     accessToken: string;
     refreshToken: string;
     onboardingCompleted: boolean;
+    onboardingStep: "partner_select" | "intimacy" | "basic_info" | "mirror" | "completed";
+    mirrorOnboardingVisited: boolean;
   }>("/auth/register", {
     method: "POST",
     body: JSON.stringify(data),
@@ -20,6 +22,7 @@ export async function login(data: LoginInput) {
     refreshToken: string;
     onboardingCompleted: boolean;
     onboardingStep: "partner_select" | "intimacy" | "basic_info" | "mirror" | "completed";
+    mirrorOnboardingVisited: boolean;
   }>("/auth/login", {
     method: "POST",
     body: JSON.stringify(data),

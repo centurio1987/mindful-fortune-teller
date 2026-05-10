@@ -9,6 +9,8 @@ export interface AuthTokens {
   refreshToken: string;
   onboardingCompleted: boolean;
   onboardingStep: "partner_select" | "intimacy" | "basic_info" | "mirror" | "completed";
+  /** Mirrors User.mirrorOnboardingVisited — drives S-FC §이탈·재개 거울 분기. */
+  mirrorOnboardingVisited: boolean;
 }
 
 const REFRESH_TOKEN_DAYS = 30;
@@ -73,6 +75,7 @@ export async function register(input: RegisterRequest): Promise<AuthTokens & { u
     refreshToken,
     onboardingCompleted: user.onboardingCompleted,
     onboardingStep: user.onboardingStep,
+    mirrorOnboardingVisited: user.mirrorOnboardingVisited,
   };
 }
 
@@ -108,6 +111,7 @@ export async function login(input: LoginRequest): Promise<AuthTokens> {
     refreshToken,
     onboardingCompleted: user.onboardingCompleted,
     onboardingStep: user.onboardingStep,
+    mirrorOnboardingVisited: user.mirrorOnboardingVisited,
   };
 }
 

@@ -17,6 +17,7 @@ interface UserRow {
   selectedPartnerId: string | null;
   onboardingCompleted: number;
   onboardingStep: string;
+  mirrorOnboardingVisited: number;
   speechTonePreference: string;
   speechToneUserInitiated: number;
   createdAt: string;
@@ -53,6 +54,7 @@ function rowToUser(row: UserRow): User {
     selectedPartnerId: row.selectedPartnerId,
     onboardingCompleted: row.onboardingCompleted === 1,
     onboardingStep: row.onboardingStep as User["onboardingStep"],
+    mirrorOnboardingVisited: row.mirrorOnboardingVisited === 1,
     speechTonePreference: row.speechTonePreference as User["speechTonePreference"],
     speechToneUserInitiated: row.speechToneUserInitiated === 1,
     createdAt: row.createdAt,
@@ -121,6 +123,7 @@ export interface UpdateUserInput {
   selectedPartnerId?: string | null;
   onboardingCompleted?: boolean;
   onboardingStep?: User["onboardingStep"];
+  mirrorOnboardingVisited?: boolean;
   speechTonePreference?: "formal" | "casual";
   speechToneUserInitiated?: boolean;
 }
@@ -166,6 +169,10 @@ export function update(id: string, input: UpdateUserInput): User {
   if (input.onboardingStep !== undefined) {
     sets.push("onboardingStep = ?");
     values.push(input.onboardingStep);
+  }
+  if (input.mirrorOnboardingVisited !== undefined) {
+    sets.push("mirrorOnboardingVisited = ?");
+    values.push(input.mirrorOnboardingVisited ? 1 : 0);
   }
   if (input.speechTonePreference !== undefined) {
     sets.push("speechTonePreference = ?");

@@ -83,7 +83,8 @@ async function save() {
     });
     if (id) {
       savedJournalId = id;
-      await router.push(`/journal/${id}`);
+      // S-JM-3 출구: 저장 후 저널 목록(P018)으로 이탈
+      await router.push("/journal");
     }
   } finally {
     isSaving.value = false;

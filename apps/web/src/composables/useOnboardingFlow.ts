@@ -44,13 +44,17 @@ export function useOnboardingFlow() {
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
-  /** Resume from last saved step (exit/resume — S-FC.조건) */
+  /** Resume from last saved step (exit/resume — S-FC.조건).
+   *  S-FC §이탈·재개 정책 (line 96): 거울 4영역에서 이탈한 경우 → 다음 진입 시
+   *  더 묻지 않고 메인 화면으로 안착. mirrorOnboardingVisited 플래그가 분기 신호. */
   const currentStep = computed<OnboardingStep>(() => {
     const step = userStore.onboardingStep as PersistedStep | null;
     if (!step) return "splash";
-    // Map persisted step back to UI step
-    if (step === "mirror") return "mirror_init";
     if (step === "completed") return "completed";
+    if (step === "mirror") {
+      // 거울 단계를 한 번 거쳤다면 메인으로 안착시키고 묻지 않는다.
+      return userStore.mirrorOnboardingVisited ? "completed" : "mirror_init";
+    }
     return step as OnboardingStep;
   });
 

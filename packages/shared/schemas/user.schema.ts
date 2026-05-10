@@ -29,6 +29,10 @@ export const UserResponseSchema = z.object({
   birthTimeUnknown: z.boolean(),
   gender: z.enum(["male", "female", "other"]).nullable(),
   onboardingCompleted: z.boolean(),
+  /** Current onboarding step — drives client-side resume routing per S-FC §이탈·재개. */
+  onboardingStep: z.enum(["partner_select", "intimacy", "basic_info", "mirror", "completed"]),
+  /** True once the user has been past P006 (mirror onboarding) — skip 포함. */
+  mirrorOnboardingVisited: z.boolean(),
   speechTonePreference: z.enum(["formal", "casual"]),
   selectedPartner: z
     .object({

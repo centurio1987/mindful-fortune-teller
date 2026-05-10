@@ -6,6 +6,7 @@ import * as memoryRepo from "../repositories/memory-repo";
 import * as partnerRepo from "../repositories/partner-repo";
 import * as scrollRepo from "../repositories/scroll-repo";
 import * as userRepo from "../repositories/user-repo";
+import { advanceOnboardingStep } from "./user-service";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -37,9 +38,13 @@ export function initializeScroll(userId: string): ScrollOfDestiny & { chapters: 
 /**
  * Initializes scroll + generates prologue page (S-SD-1).
  * Called once during onboarding after first fortune is revealed.
+ * Marks the user's onboarding as completed per S-FC §이탈·재개 정책 (line 97):
+ * "운명의 서 서두 챕터 작성 이후 이탈한 경우 → 메인 안착, 첫만남 종료".
  */
 export async function initScrollWithPrologue(userId: string): Promise<ScrollPage> {
-  return triggerNewPage(userId, null, "온보딩 완료 — 타고난 운명의 서두");
+  const page = await triggerNewPage(userId, null, "온보딩 완료 — 타고난 운명의 서두");
+  advanceOnboardingStep(userId, "completed");
+  return page;
 }
 
 /** Returns a chapter with its pages. Ownership verified via scroll lookup. */

@@ -15,12 +15,18 @@ export async function viewTodayFortune(token: string) {
   });
 }
 
+export interface PeriodFortune {
+  id: string;
+  period: string;
+  headlineText: string;
+  fullContent: string;
+  actionFrame: { careful: string; focus: string; prevent: string };
+}
+
 export async function getMonthlyFortune(token: string) {
-  // TODO: implement
-  return apiFetch<{ fortune: DailyFortune | null }>("/fortune/monthly", { token });
+  return apiFetch<PeriodFortune>("/fortune/monthly", { token });
 }
 
 export async function getYearlyFortune(token: string) {
-  // TODO: implement
-  return apiFetch<{ fortune: DailyFortune | null }>("/fortune/yearly", { token });
+  return apiFetch<PeriodFortune>("/fortune/yearly", { token });
 }

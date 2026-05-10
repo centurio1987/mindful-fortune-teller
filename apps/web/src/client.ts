@@ -26,6 +26,7 @@ import Toast from "./components/Toast.vue";
 import { ko } from "./copy/ko";
 import { routes } from "./router/index";
 import { useAuthStore } from "./stores/auth";
+import { useUserStore } from "./stores/user";
 
 declare global {
   interface Window {
@@ -71,14 +72,54 @@ app.config.globalProperties.ko = ko;
 
 app.use(pinia);
 
-// Global auth guard — unauthenticated users are redirected to /splash
-// /splash and /onboarding/* are public (no auth required)
-const PUBLIC_PATHS = ["/splash", "/onboarding"];
+// Global auth guard — unauthenticated users are redirected to /splash.
+// 로그인된 사용자에 대해서는 S-FC §이탈·재개 정책을 강제: 미완 사용자가 보호된 화면으로
+// 직접 진입하면 저장된 onboardingStep으로 보내고, 완료 사용자가 온보딩 경로로 들어가면 /today로.
+// /splash와 /onboarding/register는 항상 공개. 그 외 /onboarding/* 는 *온보딩 진행 중* 사용자만.
+const ALWAYS_PUBLIC = ["/splash", "/onboarding/register"];
+
+function resolveOnboardingRoute(step: string | null, mirrorVisited: boolean): string {
+  if (!step || step === "completed") return "/today";
+  if (step === "mirror") return mirrorVisited ? "/today" : "/onboarding/mirror-init";
+  const map: Record<string, string> = {
+    partner_select: "/onboarding/partner",
+    intimacy: "/onboarding/intimacy",
+    basic_info: "/onboarding/basic-info",
+  };
+  return map[step] ?? "/onboarding/partner";
+}
+
 router.beforeEach((to) => {
   const authStore = useAuthStore();
-  const isPublic = PUBLIC_PATHS.some((p) => to.path === p || to.path.startsWith(`${p}/`));
-  if (!authStore.isLoggedIn && !isPublic) {
-    return "/splash";
+  const userStore = useUserStore();
+
+  const isAlwaysPublic = ALWAYS_PUBLIC.some(
+    (p) => to.path === p || to.path.startsWith(`${p}/`)
+  );
+  if (isAlwaysPublic) return;
+
+  const isOnboardingPath = to.path.startsWith("/onboarding/");
+
+  if (!authStore.isLoggedIn) {
+    // 로그인 안 된 사용자는 splash로. /onboarding/* 도 마찬가지 (register 페이지에서 흘러들어감)
+    if (!isOnboardingPath) return "/splash";
+    return;
+  }
+
+  // 로그인 사용자: 온보딩 단계 정보가 store에 없으면 분기 보류 (Splash가 채운다)
+  const step = userStore.onboardingStep;
+  if (!step) return;
+
+  const isCompleted = step === "completed" || (step === "mirror" && userStore.mirrorOnboardingVisited);
+
+  if (isCompleted && isOnboardingPath) {
+    // 완료 사용자가 온보딩 경로로 회귀 시도 → 메인으로
+    return "/today";
+  }
+
+  if (!isCompleted && !isOnboardingPath) {
+    // 미완 사용자가 보호 경로 직접 진입 → 저장된 단계로 재개
+    return resolveOnboardingRoute(step, userStore.mirrorOnboardingVisited);
   }
 });
 

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS User (
   onboardingCompleted   INTEGER NOT NULL DEFAULT 0,
   onboardingStep        TEXT NOT NULL DEFAULT 'partner_select'
                           CHECK(onboardingStep IN ('partner_select', 'intimacy', 'basic_info', 'mirror', 'completed')),
+  mirrorOnboardingVisited INTEGER NOT NULL DEFAULT 0 CHECK(mirrorOnboardingVisited IN (0, 1)),
   speechTonePreference  TEXT NOT NULL DEFAULT 'formal' CHECK(speechTonePreference IN ('formal', 'casual')),
   speechToneUserInitiated INTEGER NOT NULL DEFAULT 0,
   createdAt             TEXT NOT NULL DEFAULT (datetime('now')),

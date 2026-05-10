@@ -26,6 +26,8 @@ export async function handleRegister(req: BunRequest): Promise<Response> {
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
         onboardingCompleted: result.onboardingCompleted,
+        onboardingStep: result.onboardingStep,
+        mirrorOnboardingVisited: result.mirrorOnboardingVisited,
       },
       201
     );
@@ -60,6 +62,7 @@ export async function handleLogin(req: BunRequest): Promise<Response> {
         refreshToken: result.refreshToken,
         onboardingCompleted: result.onboardingCompleted,
         onboardingStep: result.onboardingStep,
+        mirrorOnboardingVisited: result.mirrorOnboardingVisited,
       },
       200
     );

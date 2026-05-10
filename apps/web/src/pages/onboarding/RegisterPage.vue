@@ -65,9 +65,11 @@ import { useRouter } from "vue-router";
 import * as authApi from "../../api/auth.api";
 import ko from "../../copy/ko";
 import { useAuthStore } from "../../stores/auth";
+import { useUserStore } from "../../stores/user";
 
 const router = useRouter();
 const authStore = useAuthStore();
+const userStore = useUserStore();
 
 // refreshToken persisted to localStorage (architecture.md §5, useAuth.ts pattern)
 const REFRESH_TOKEN_KEY = "mf_rt";
@@ -83,14 +85,24 @@ const password = ref("");
 const isLoading = ref(false);
 const error = ref<string | null>(null);
 
-// S-FC.1: Map persisted onboarding step to the correct resume route
-const STEP_ROUTE: Record<string, string> = {
-  partner_select: "/onboarding/partner",
-  intimacy: "/onboarding/intimacy",
-  basic_info: "/onboarding/basic-info",
-  mirror: "/onboarding/mirror-init",
-  completed: "/today",
-};
+// S-FC §이탈·재개 정책: persisted step + mirrorOnboardingVisited로 재개 지점 결정.
+// 거울 4영역(P006) 이탈 후 재진입 시 → 더 묻지 않고 메인 안착 (line 96).
+function resolveResumeRoute(payload: {
+  onboardingCompleted: boolean;
+  onboardingStep: "partner_select" | "intimacy" | "basic_info" | "mirror" | "completed";
+  mirrorOnboardingVisited: boolean;
+}): string {
+  if (payload.onboardingCompleted || payload.onboardingStep === "completed") return "/today";
+  if (payload.onboardingStep === "mirror") {
+    return payload.mirrorOnboardingVisited ? "/today" : "/onboarding/mirror-init";
+  }
+  const map: Record<string, string> = {
+    partner_select: "/onboarding/partner",
+    intimacy: "/onboarding/intimacy",
+    basic_info: "/onboarding/basic-info",
+  };
+  return map[payload.onboardingStep] ?? "/onboarding/partner";
+}
 
 async function submit() {
   error.value = null;
@@ -105,8 +117,10 @@ async function submit() {
       });
       authStore.setAccessToken(loginResult.accessToken);
       persistRefreshToken(loginResult.refreshToken);
+      userStore.setOnboardingStep(loginResult.onboardingStep);
+      userStore.setMirrorOnboardingVisited(loginResult.mirrorOnboardingVisited);
       // New users always start at partner select (S-FC.1)
-      await router.push("/onboarding/partner");
+      await router.push(resolveResumeRoute(loginResult));
     } else {
       // Login and resume from saved onboarding step
       const loginResult = await authApi.login({
@@ -115,10 +129,9 @@ async function submit() {
       });
       authStore.setAccessToken(loginResult.accessToken);
       persistRefreshToken(loginResult.refreshToken);
-      const resumeRoute = loginResult.onboardingCompleted
-        ? "/today"
-        : (STEP_ROUTE[loginResult.onboardingStep] ?? "/onboarding/partner");
-      await router.push(resumeRoute);
+      userStore.setOnboardingStep(loginResult.onboardingStep);
+      userStore.setMirrorOnboardingVisited(loginResult.mirrorOnboardingVisited);
+      await router.push(resolveResumeRoute(loginResult));
     }
   } catch (e) {
     error.value = e instanceof Error ? e.message : ko.common.error;

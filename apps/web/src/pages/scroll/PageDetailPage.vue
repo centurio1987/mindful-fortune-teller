@@ -19,17 +19,22 @@
         <template #footer>
           <!-- Reaction / emotion tag -->
           <div class="page-detail-page__reaction">
-            <p class="page-detail-page__reaction-label">{{ ko.scroll.leaveReaction }}</p>
             <EmotionPalette v-model="selectedEmotion" @update:model-value="saveReaction" />
           </div>
         </template>
       </ScrollPageBody>
+      <!-- S-SD-3: manual navigation to reflection page — user-initiated only -->
+      <div class="page-detail-page__bottom">
+        <button type="button" class="page-detail-page__reflection-btn" @click="goToReflection">
+          {{ ko.scroll.goToReflection }}
+        </button>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useAuthStore } from "../../stores/auth";
@@ -46,13 +51,13 @@ interface ScrollPage {
   id: string;
   content: string;
   createdAt: string;
+  userEmotion: string | null;
 }
 
 const page = ref<ScrollPage | null>(null);
 const chapterTitle = ref("");
 const isLoading = ref(true);
 const selectedEmotion = ref<string | null>(null);
-let reflectionTimer: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(async () => {
   if (!authStore.accessToken) return;
@@ -63,10 +68,7 @@ onMounted(async () => {
     );
     page.value = data.page;
     chapterTitle.value = data.chapterTitle ?? "";
-    // S-SD-3: auto-navigate to reflection page after reading
-    reflectionTimer = setTimeout(() => {
-      void router.push(`/scroll/reflection?chapterId=${chapterId}&pageId=${pageId}`);
-    }, 8000);
+    selectedEmotion.value = data.page.userEmotion ?? null;
   } catch {
     page.value = null;
   } finally {
@@ -74,13 +76,13 @@ onMounted(async () => {
   }
 });
 
-onUnmounted(() => {
-  if (reflectionTimer !== null) clearTimeout(reflectionTimer);
-});
-
 function goBack() {
-  if (reflectionTimer !== null) clearTimeout(reflectionTimer);
   router.back();
+}
+
+// S-SD-3: user explicitly confirms before moving to reflection page
+function goToReflection() {
+  void router.push(`/scroll/reflection?chapterId=${chapterId}&pageId=${pageId}`);
 }
 
 // S-SD-5 #4: P027 only saves the emotion tag. The soul-reflection (accept/want_change/silent)
@@ -138,10 +140,26 @@ async function saveReaction(emotion: string) {
   gap: var(--spacing-4);
 }
 
-.page-detail-page__reaction-label {
+.page-detail-page__bottom {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-8);
+  margin-top: auto;
+}
+
+.page-detail-page__reflection-btn {
+  padding: var(--spacing-4) var(--spacing-8);
+  background: var(--color-accent-gold);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--color-bg-base);
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  margin: 0;
+  cursor: pointer;
+  transition: opacity var(--transition-base);
+}
+
+.page-detail-page__reflection-btn:hover {
+  opacity: 0.85;
 }
 </style>

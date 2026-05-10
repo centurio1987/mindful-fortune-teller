@@ -73,8 +73,8 @@ export const ko = {
     actionFocus: "집중",
     actionPrevent: "예방",
     notReady: "아직 별이 떠오르지 않았어요",
+    generating: "별들의 흐름을 읽고 있어요…",
     error: "바람이 흐트러졌네요. 잠시 후 다시 들려드릴게요",
-    // TODO: add P011~P014 copy
   },
 
   // Soulmate chat
@@ -147,6 +147,7 @@ export const ko = {
     branchAmbiguous: "잘 모르겠어요",
     branchAmbiguousDesc: "파트너와 이야기해볼게요",
     reflectionConfirm: "확인했어요",
+    goToReflection: "소감 남기러 가기",
   },
 
   // Settings

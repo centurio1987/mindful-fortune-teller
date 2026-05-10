@@ -57,8 +57,10 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
+import * as userApi from "../../api/user.api";
 import ko from "../../copy/ko";
 import { useAuthStore } from "../../stores/auth";
+import { useUserStore } from "../../stores/user";
 
 type MirrorArea = "important_people" | "life_scene" | "compass" | "nowadays";
 type OnboardingArea = "important_people" | "life_scene" | "compass";
@@ -70,6 +72,7 @@ interface Tag {
 
 const router = useRouter();
 const authStore = useAuthStore();
+const userStore = useUserStore();
 
 // S-JM-1: Only 4 areas during onboarding (no "요즘")
 const onboardingAreas: OnboardingArea[] = ["important_people", "life_scene", "compass"];
@@ -140,6 +143,16 @@ function skip() {
 }
 
 async function proceed() {
+  // S-FC §이탈·재개 (line 96): 거울 4영역에서 이탈 후 재진입 시 더 묻지 않고 메인 안착.
+  // 페이지를 한 번 거쳤다(스킵 포함)는 사실을 서버에 마킹.
+  if (authStore.accessToken) {
+    try {
+      const result = await userApi.markMirrorOnboardingVisited(authStore.accessToken);
+      userStore.setMirrorOnboardingVisited(result.mirrorOnboardingVisited);
+    } catch {
+      // 마킹 실패해도 다음 단계로 진행 — 다음 진입에서 다시 시도되거나 이 화면이 다시 떠도 시나리오 정합
+    }
+  }
   await router.push("/onboarding/first-fortune");
 }
 </script>

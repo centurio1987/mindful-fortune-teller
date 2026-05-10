@@ -26,16 +26,28 @@
     <div v-else class="journal-detail-page__error">
       <p>{{ ko.common.error }}</p>
     </div>
+    <footer v-if="journal" class="journal-detail-page__footer">
+      <button
+        type="button"
+        class="journal-detail-page__save"
+        :disabled="!editableContent.trim() || isSaving"
+        @click="save"
+      >
+        <LoadingSpinner v-if="isSaving" size="sm" />
+        <span v-else>{{ ko.journal.save }}</span>
+      </button>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import * as journalApi from "../../api/journal.api";
 import { useAuthStore } from "../../stores/auth";
 
 const route = useRoute();
+const router = useRouter();
 const authStore = useAuthStore();
 
 const journalId = route.params.id as string;
@@ -44,6 +56,7 @@ const journal = ref<{ id: string; createdAt: string; content: string; emotionTag
 );
 const editableContent = ref("");
 const isLoading = ref(true);
+const isSaving = ref(false);
 let autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 onMounted(async () => {
@@ -90,6 +103,25 @@ async function updateEmotion(emotion: string) {
   if (!authStore.accessToken || !journal.value) return;
   journal.value = { ...journal.value, emotionTag: emotion };
   await journalApi.updateJournal(authStore.accessToken, journalId, { emotionTag: emotion });
+}
+
+// S-JM-3: 명시적 저장 — 자동저장 타이머를 비우고 즉시 반영 후 목록(P018)으로 이탈
+async function save() {
+  if (!authStore.accessToken || !journal.value) return;
+  if (!editableContent.value.trim()) return;
+  if (autoSaveTimer) {
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = null;
+  }
+  isSaving.value = true;
+  try {
+    await journalApi.updateJournal(authStore.accessToken, journalId, {
+      content: editableContent.value,
+    });
+    await router.push("/journal");
+  } finally {
+    isSaving.value = false;
+  }
 }
 </script>
 
@@ -150,5 +182,27 @@ async function updateEmotion(emotion: string) {
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+.journal-detail-page__footer {
+  padding: var(--spacing-4) var(--spacing-6);
+  border-top: 1px solid rgba(232, 199, 126, 0.1);
+}
+
+.journal-detail-page__save {
+  width: 100%;
+  padding: var(--spacing-3);
+  background: var(--color-accent-gold);
+  color: var(--color-bg-base);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-sm);
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.journal-detail-page__save:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 </style>

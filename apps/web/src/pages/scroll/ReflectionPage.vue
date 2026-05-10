@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useAuthStore } from "../../stores/auth";
@@ -72,6 +72,27 @@ const pageId = route.query.pageId as string;
 
 const selected = ref<Branch | null>(null);
 const isSubmitting = ref(false);
+
+const REACTION_TO_BRANCH: Record<string, Branch> = {
+  accept: "maintain",
+  want_change: "change",
+  silent: "ambiguous",
+};
+
+onMounted(async () => {
+  if (!authStore.accessToken || !pageId) return;
+  try {
+    const data = await apiFetch<{ page: { userReaction: string | null } }>(
+      `/scroll/pages/${pageId}`,
+      { token: authStore.accessToken }
+    );
+    if (data.page.userReaction) {
+      selected.value = REACTION_TO_BRANCH[data.page.userReaction] ?? null;
+    }
+  } catch {
+    // Best-effort
+  }
+});
 
 function select(branch: Branch) {
   selected.value = branch;
