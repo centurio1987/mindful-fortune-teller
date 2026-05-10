@@ -112,6 +112,35 @@ Bun.serve({
     "/api/v1/notifications": { GET: handleGetNotifications },
     "/api/v1/notifications/:id/read": { PATCH: handleMarkNotificationRead },
 
+    // CSS design tokens served from source
+    "/styles/tokens.css": async () => {
+      const file = Bun.file("./apps/web/src/styles/tokens.css");
+      return new Response(file, { headers: { "Content-Type": "text/css" } });
+    },
+
+    // Static assets
+    "/assets/*": async (req) => {
+      const url = new URL(req.url);
+      const filePath = `./dist${url.pathname}`;
+      const file = Bun.file(filePath);
+      if (!(await file.exists())) {
+        return new Response("Not found", { status: 404 });
+      }
+      const ext = filePath.split(".").pop() ?? "";
+      const mimeTypes: Record<string, string> = {
+        js: "text/javascript",
+        vue: "text/javascript",
+        css: "text/css",
+        png: "image/png",
+        jpg: "image/jpeg",
+        svg: "image/svg+xml",
+        woff2: "font/woff2",
+        woff: "font/woff",
+      };
+      const contentType = mimeTypes[ext] ?? "application/octet-stream";
+      return new Response(file, { headers: { "Content-Type": contentType } });
+    },
+
     // SSR catch-all
     "/*": ssrHandler,
   },

@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "dev:server": "bun --hot apps/server/main.ts",
-    "build:web": "bun build apps/web/src/client.ts --outdir dist/assets --target browser",
+    "build:web": "bun build.ts",
     "migrate": "bun apps/server/db/migrate.ts"
   },
   "devDependencies": {
@@ -18,5 +18,9 @@
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "dependencies": {
+    "@vue/compiler-sfc": "^3.5.34",
+    "bun-plugin-vue": "^1.0.0"
   }
 }

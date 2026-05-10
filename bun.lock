@@ -4,6 +4,10 @@
   "workspaces": {
     "": {
       "name": "wrtn-assignment",
+      "dependencies": {
+        "@vue/compiler-sfc": "^3.5.34",
+        "bun-plugin-vue": "^1.0.0",
+      },
       "devDependencies": {
         "@biomejs/biome": "^1.9.4",
         "@types/bun": "latest",
@@ -126,6 +130,8 @@
     "@wrtn/shared": ["@wrtn/shared@workspace:packages/shared"],
 
     "@wrtn/web": ["@wrtn/web@workspace:apps/web"],
+
+    "bun-plugin-vue": ["bun-plugin-vue@1.0.0", "", {}, "sha512-LgLdZcr9Wd11OA8wNpM7DOk14w6HXay+U5IavRtxAMfB+ZFQXtHpkStXEyEHba1Z3tL3yyBjiclMcKidKH2ZaQ=="],
 
     "bun-types": ["bun-types@1.3.13", "", { "dependencies": { "@types/node": "*" } }, "sha512-QXKeHLlOLqQX9LgYaHJfzdBaV21T63HhFJnvuRCcjZiaUDpbs5ED1MgxbMra71CsryN/1dAoXuJJJwIv/2drVA=="],
 
