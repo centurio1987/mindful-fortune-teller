@@ -1,6 +1,5 @@
 <template>
   <!-- P024: Mirror edit — add/remove tags per area (S-JM-7) -->
-  <!-- ADR: life_scene and compass have priority placement (S-JM-7 DoD) -->
   <div class="mirror-edit-page">
     <AppHeader :title="ko.mirror.edit">
       <template #left>
@@ -8,25 +7,7 @@
       </template>
     </AppHeader>
     <main class="mirror-edit-page__main">
-      <!-- Priority areas first: life_scene, compass -->
-      <div class="mirror-edit-page__section">
-        <MirrorAreaCard
-          area="life_scene"
-          :tags="tagsByArea.life_scene ?? []"
-          :editable="true"
-          @edit="openEdit('life_scene')"
-        />
-      </div>
-      <div class="mirror-edit-page__section">
-        <MirrorAreaCard
-          area="compass"
-          :tags="tagsByArea.compass ?? []"
-          :editable="true"
-          @edit="openEdit('compass')"
-        />
-      </div>
-      <!-- Other areas -->
-      <div v-for="area in otherAreas" :key="area" class="mirror-edit-page__section">
+      <div v-for="area in areas" :key="area" class="mirror-edit-page__section">
         <MirrorAreaCard
           :area="area"
           :tags="tagsByArea[area] ?? []"
@@ -43,6 +24,8 @@
           class="mirror-edit-page__tag-field"
           type="text"
           :placeholder="ko.mirror.addTag"
+          @compositionstart="isComposing = true"
+          @compositionend="isComposing = false"
           @keydown.enter.prevent="addTag"
         />
         <button type="button" class="mirror-edit-page__tag-add" @click="addTag">
@@ -85,10 +68,11 @@ const areaLabelMap: Record<MirrorArea, string> = {
 const { mirror, loadMirror } = useMirror();
 const authStore = useAuthStore();
 
-const otherAreas: MirrorArea[] = ["important_people", "nowadays"];
+const areas: MirrorArea[] = ["important_people", "life_scene", "compass", "nowadays"];
 const showModal = ref(false);
 const editingArea = ref<MirrorArea | null>(null);
 const newTagContent = ref("");
+const isComposing = ref(false);
 
 const tagsByArea = computed(() => {
   const m = mirror.value as { tags?: { area: MirrorArea; id: string; content: string }[] } | null;
@@ -118,6 +102,7 @@ function openEdit(area: MirrorArea) {
 }
 
 async function addTag() {
+  if (isComposing.value) return;
   const content = newTagContent.value.trim();
   if (!content || !editingArea.value || !authStore.accessToken) return;
   try {

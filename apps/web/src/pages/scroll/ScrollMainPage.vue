@@ -1,7 +1,11 @@
 <template>
   <!-- P025: Scroll main — time flows top→bottom (두루마리형, S-SD-5) -->
   <div class="scroll-main-page">
-    <AppHeader :title="ko.scroll.title" />
+    <AppHeader :title="ko.scroll.title">
+      <template #left>
+        <button type="button" class="scroll-main-page__back" :aria-label="ko.common.back" @click="router.back()">‹</button>
+      </template>
+    </AppHeader>
     <main class="scroll-main-page__main">
       <div v-if="isLoading" class="scroll-main-page__loading">
         <LoadingSpinner size="md" />
@@ -39,7 +43,11 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import { useScroll } from "../../composables/useScroll";
+import { ko } from "../../copy/ko";
+
+const router = useRouter();
 
 const { scroll, isLoading, loadScroll } = useScroll();
 
@@ -76,6 +84,24 @@ function excerpt(content: string) {
 </script>
 
 <style scoped>
+.scroll-main-page__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.scroll-main-page__back:hover {
+  color: var(--color-accent-gold);
+}
+
 .scroll-main-page {
   min-height: 100vh;
   display: flex;

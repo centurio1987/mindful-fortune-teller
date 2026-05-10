@@ -2,7 +2,7 @@
   <!-- P020: Journal detail — view and edit (S-JM-3) -->
   <!-- ADR: AI침묵 — no AI summaries or related widgets -->
   <div class="journal-detail-page">
-    <AppHeader />
+    <AppHeader back-to="/journal" />
     <div v-if="isLoading" class="journal-detail-page__loading">
       <LoadingSpinner size="md" />
     </div>

@@ -1,7 +1,9 @@
 <template>
   <!-- P008: Scroll of destiny intro chapter (S-SD-1, S-FC.6) — 1회만 생성 -->
   <div class="scroll-intro-page">
-    <LoadingSpinner v-if="isLoading" size="lg" />
+    <div v-if="isLoading" class="scroll-intro-page__spinner">
+      <LoadingSpinner size="lg" />
+    </div>
     <template v-else-if="page">
       <ScrollPageBody :content="page.content" :chapter-title="ko.scroll.prelude" />
       <button type="button" class="scroll-intro-page__cta" @click="proceed">
@@ -37,14 +39,23 @@ const isLoading = ref(true);
 onMounted(async () => {
   if (!authStore.accessToken) return;
   try {
-    const data = await apiFetch<{ scroll: { chapters: { pages: ScrollPage[] }[] } }>("/scroll", {
+    // Try to get existing scroll first
+    const existing = await apiFetch<{ chapters: { pages: ScrollPage[] }[] } | null>("/scroll", {
       token: authStore.accessToken,
     });
-    // The prelude chapter is the first chapter's first page (S-SD-1)
-    const firstPage = data.scroll?.chapters?.[0]?.pages?.[0];
-    page.value = firstPage ?? null;
+    const firstPage = existing?.chapters?.[0]?.pages?.[0];
+    if (firstPage) {
+      page.value = firstPage;
+      return;
+    }
+    // No scroll yet — initialize + generate prologue (S-SD-1)
+    const initiated = await apiFetch<{ page: ScrollPage }>("/scroll/init", {
+      method: "POST",
+      token: authStore.accessToken,
+    });
+    page.value = initiated.page ?? null;
   } catch {
-    // Non-blocking
+    // Non-blocking: user can proceed without seeing prologue
   } finally {
     isLoading.value = false;
   }
@@ -62,6 +73,13 @@ async function proceed() {
   flex-direction: column;
   background: var(--color-bg-base);
   padding: var(--spacing-8) 0;
+}
+
+.scroll-intro-page__spinner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .scroll-intro-page__cta {

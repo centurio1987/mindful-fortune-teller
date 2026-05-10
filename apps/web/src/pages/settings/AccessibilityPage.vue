@@ -1,7 +1,7 @@
 <template>
   <!-- P034: Accessibility settings — reduce motion, font size -->
   <div class="accessibility-page">
-    <AppHeader :title="ko.settings.accessibilityTitle" />
+    <AppHeader :title="ko.settings.accessibilityTitle" back-to="/settings" />
     <main class="accessibility-page__main">
       <label class="accessibility-page__row">
         <span class="accessibility-page__label">{{ ko.settings.accessibilityReduceMotion }}</span>

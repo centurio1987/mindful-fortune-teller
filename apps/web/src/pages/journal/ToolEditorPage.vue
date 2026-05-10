@@ -2,7 +2,7 @@
   <!-- P022: AI tool editor (S-JM-6) — letter, self-compassion, value clarification -->
   <!-- External appearance is same as P019 (JournalEditorPage), with tool-specific dynamic prompt -->
   <div class="tool-editor-page">
-    <AppHeader :title="toolTitle" />
+    <AppHeader :title="toolTitle" back-to="/journal" />
     <main class="tool-editor-page__main">
       <DynamicPrompt v-if="dynamicPrompt" :prompt="dynamicPrompt" />
       <EmotionPalette v-model="selectedEmotion" class="tool-editor-page__emotion" />

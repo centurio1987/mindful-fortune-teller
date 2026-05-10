@@ -27,10 +27,13 @@ export function useCurrentPartner() {
           illustrationUrl: string;
           personalityTone: string;
         };
-        relation: { intimacyScore: number };
+        relation: { intimacyScore: number; speechTone?: "formal" | "casual" };
       }>("/partners/me", { token: authStore.accessToken });
       if (data.partner) partnerStore.setPartner(data.partner);
-      if (data.relation) partnerStore.updateIntimacy(data.relation.intimacyScore);
+      if (data.relation) {
+        partnerStore.updateIntimacy(data.relation.intimacyScore);
+        if (data.relation.speechTone) partnerStore.setSpeechTone(data.relation.speechTone);
+      }
     } catch (e) {
       error.value = e instanceof Error ? e.message : "파트너 정보를 불러오지 못했어요";
     } finally {

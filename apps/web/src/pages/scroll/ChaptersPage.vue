@@ -1,7 +1,11 @@
 <template>
   <!-- P026: Chapter list (S-SD-5) -->
   <div class="chapters-page">
-    <AppHeader :title="ko.scroll.chapters" />
+    <AppHeader :title="ko.scroll.chapters">
+      <template #left>
+        <button type="button" class="chapters-page__back" :aria-label="ko.common.back" @click="router.back()">‹</button>
+      </template>
+    </AppHeader>
     <main class="chapters-page__main">
       <div v-if="isLoading" class="chapters-page__loading">
         <LoadingSpinner size="md" />
@@ -30,6 +34,7 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useScroll } from "../../composables/useScroll";
+import { ko } from "../../copy/ko";
 
 const router = useRouter();
 const { scroll, isLoading, loadScroll } = useScroll();
@@ -61,6 +66,24 @@ function selectChapter(chapterId: string) {
 </script>
 
 <style scoped>
+.chapters-page__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.chapters-page__back:hover {
+  color: var(--color-accent-gold);
+}
+
 .chapters-page {
   min-height: 100vh;
   display: flex;

@@ -1,7 +1,7 @@
 <template>
   <!-- P032: Partner info — intimacy display + speech tone toggle -->
   <div class="partner-info-page">
-    <AppHeader :title="ko.settings.partner" />
+    <AppHeader :title="ko.settings.partner" back-to="/settings" />
     <main class="partner-info-page__main">
       <div v-if="isLoading" class="partner-info-page__loading">
         <LoadingSpinner size="md" />
@@ -52,23 +52,21 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { apiFetch } from "../../api/client";
 import { useCurrentPartner } from "../../composables/useCurrentPartner";
+import { usePartnerStore } from "../../stores/partner";
 
 const { partner, intimacyScore, loadPartner, isLoading } = useCurrentPartner();
-const speechTone = ref<"formal" | "casual">("formal");
+const partnerStore = usePartnerStore();
+const speechTone = computed(() => partnerStore.speechTone);
 
 onMounted(async () => {
   await loadPartner();
-  if (partner.value) {
-    speechTone.value =
-      (partner.value as { speechTone?: "formal" | "casual" }).speechTone ?? "formal";
-  }
 });
 
 async function changeTone(tone: "formal" | "casual") {
-  speechTone.value = tone;
+  partnerStore.setSpeechTone(tone);
   try {
     const { useAuthStore } = await import("../../stores/auth");
     const authStore = useAuthStore();

@@ -1,7 +1,7 @@
 <template>
   <!-- P030: Notification settings -->
   <div class="notification-settings-page">
-    <AppHeader :title="ko.settings.notifications" />
+    <AppHeader :title="ko.settings.notifications" back-to="/settings" />
     <main class="notification-settings-page__main">
       <div v-if="isLoading" class="notification-settings-page__loading">
         <LoadingSpinner size="md" />

@@ -18,9 +18,9 @@ export function useScroll() {
     isLoading.value = true;
     error.value = null;
     try {
-      const { scroll } = await scrollApi.getScroll(authStore.accessToken);
-      if (scroll)
-        scrollStore.setScroll(scroll as unknown as Parameters<typeof scrollStore.setScroll>[0]);
+      const data = await scrollApi.getScroll(authStore.accessToken);
+      if (data)
+        scrollStore.setScroll(data as unknown as Parameters<typeof scrollStore.setScroll>[0]);
     } catch (e) {
       error.value = e instanceof Error ? e.message : "운명의 서를 불러오지 못했어요";
     } finally {

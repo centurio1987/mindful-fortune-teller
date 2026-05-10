@@ -8,6 +8,8 @@
         class="change-notification-toast"
         role="status"
         aria-live="polite"
+        @mouseenter="pause"
+        @mouseleave="resume"
       >
         <span class="change-notification-toast__icon" aria-hidden="true">★</span>
         <div class="change-notification-toast__body">
@@ -21,23 +23,16 @@
             {{ notification.linkLabel ?? ko.common.confirm }}
           </RouterLink>
         </div>
-        <button
-          type="button"
-          class="change-notification-toast__close"
-          :aria-label="ko.common.cancel"
-          @click="dismiss"
-        >
-          ×
-        </button>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, watch } from "vue";
 import type { ChangeNotification } from "../types/notification";
 
-defineProps<{
+const props = defineProps<{
   notification: ChangeNotification | null;
 }>();
 
@@ -45,28 +40,61 @@ const emit = defineEmits<{
   dismiss: [];
 }>();
 
+const AUTO_DISMISS_MS = 4000;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function clearTimer() {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+}
+
+function startTimer() {
+  clearTimer();
+  timer = setTimeout(() => emit("dismiss"), AUTO_DISMISS_MS);
+}
+
+function pause() {
+  clearTimer();
+}
+
+function resume() {
+  if (props.notification) startTimer();
+}
+
 function dismiss() {
+  clearTimer();
   emit("dismiss");
 }
+
+watch(
+  () => props.notification?.id ?? null,
+  (id) => {
+    if (id) startTimer();
+    else clearTimer();
+  },
+  { immediate: true }
+);
+
+onBeforeUnmount(clearTimer);
 </script>
 
 <style scoped>
 .change-notification-toast {
   position: fixed;
-  bottom: calc(var(--spacing-16) + var(--spacing-4)); /* above bottom nav */
-  left: var(--spacing-4);
+  top: var(--spacing-4);
   right: var(--spacing-4);
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-3);
-  padding: var(--spacing-4) var(--spacing-5);
+  padding: var(--spacing-3) var(--spacing-4);
   background: var(--color-bg-elevated);
   border: 1px solid rgba(232, 199, 126, 0.2);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   z-index: var(--z-toast);
-  max-width: 480px;
-  margin: 0 auto;
+  max-width: 320px;
 }
 
 .change-notification-toast__icon {
@@ -103,23 +131,7 @@ function dismiss() {
   text-decoration: underline;
 }
 
-.change-notification-toast__close {
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font-size: var(--font-size-lg);
-  line-height: 1;
-  padding: 0;
-  flex-shrink: 0;
-  transition: color var(--transition-fast);
-}
-
-.change-notification-toast__close:hover {
-  color: var(--color-text-secondary);
-}
-
-/* Transitions */
+/* Transitions — slide in/out from top */
 .change-toast-enter-active,
 .change-toast-leave-active {
   transition: opacity var(--transition-base), transform var(--transition-base);
@@ -127,11 +139,11 @@ function dismiss() {
 
 .change-toast-enter-from {
   opacity: 0;
-  transform: translateY(var(--spacing-4));
+  transform: translateY(calc(-1 * var(--spacing-4)));
 }
 
 .change-toast-leave-to {
   opacity: 0;
-  transform: translateY(var(--spacing-4));
+  transform: translateY(calc(-1 * var(--spacing-4)));
 }
 </style>

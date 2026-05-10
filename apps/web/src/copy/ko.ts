@@ -188,6 +188,7 @@ export const ko = {
     mirror: "거울",
     scroll: "운명의 서",
     settings: "설정",
+    back: "뒤로",
   },
 
   // Common
@@ -198,6 +199,7 @@ export const ko = {
     delete: "삭제",
     loading: "불러오는 중...",
     error: "오류가 발생했어요",
+    back: "뒤로",
   },
 } as const;
 

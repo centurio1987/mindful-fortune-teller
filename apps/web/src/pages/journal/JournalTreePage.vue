@@ -1,7 +1,7 @@
 <template>
   <!-- P021: Keyword tree (S-JM-9) — visual keyword node exploration -->
   <div class="journal-tree-page">
-    <AppHeader :title="ko.journal.tree" />
+    <AppHeader :title="ko.journal.tree" back-to="/journal" />
     <main class="journal-tree-page__main">
       <div v-if="isLoading" class="journal-tree-page__loading">
         <LoadingSpinner size="md" />

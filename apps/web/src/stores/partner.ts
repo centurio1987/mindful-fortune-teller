@@ -14,16 +14,19 @@ export interface AIPartner {
 export const usePartnerStore = defineStore("partner", () => {
   const selectedPartner = ref<AIPartner | null>(null);
   const intimacyScore = ref<number>(0);
+  const speechTone = ref<"formal" | "casual">("formal");
 
   function setPartner(partner: AIPartner) {
-    // TODO: implement
     selectedPartner.value = partner;
   }
 
   function updateIntimacy(score: number) {
-    // TODO: implement
     intimacyScore.value = score;
   }
 
-  return { selectedPartner, intimacyScore, setPartner, updateIntimacy };
+  function setSpeechTone(tone: "formal" | "casual") {
+    speechTone.value = tone;
+  }
+
+  return { selectedPartner, intimacyScore, speechTone, setPartner, updateIntimacy, setSpeechTone };
 });

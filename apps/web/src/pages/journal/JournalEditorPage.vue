@@ -2,7 +2,7 @@
   <!-- P019: Journal editor (S-JM-3, S-JM-4, S-JM-5) -->
   <!-- ADR: AI침묵 — no AI recommendations in editor (S-JM-3) -->
   <div class="journal-editor-page">
-    <AppHeader :title="ko.journal.write" />
+    <AppHeader :title="ko.journal.write" back-to="/journal" />
     <main class="journal-editor-page__main">
       <DynamicPrompt v-if="dynamicPrompt" :prompt="dynamicPrompt" />
       <EmotionPalette v-model="selectedEmotion" class="journal-editor-page__emotion" />

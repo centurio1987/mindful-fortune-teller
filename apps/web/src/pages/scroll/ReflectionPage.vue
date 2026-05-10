@@ -2,7 +2,11 @@
   <!-- P028: Scroll reflection — 3-branch cycle (S-SD-3) -->
   <!-- ADR: ambiguous branch → /soulmate. maintain/change → next chapter trigger -->
   <div class="reflection-page">
-    <AppHeader :title="ko.scroll.reflectionTitle" />
+    <AppHeader :title="ko.scroll.reflectionTitle">
+      <template #left>
+        <button type="button" class="reflection-page__back" :aria-label="ko.common.back" @click="router.back()">‹</button>
+      </template>
+    </AppHeader>
     <main class="reflection-page__main">
       <p class="reflection-page__hint">{{ ko.scroll.reflectionHint }}</p>
       <div class="reflection-page__branches">
@@ -55,6 +59,7 @@ import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useAuthStore } from "../../stores/auth";
+import { ko } from "../../copy/ko";
 
 type Branch = "maintain" | "change" | "ambiguous";
 
@@ -72,35 +77,51 @@ function select(branch: Branch) {
   selected.value = branch;
 }
 
+const BRANCH_TO_REACTION: Record<Branch, "accept" | "want_change" | "silent"> = {
+  maintain: "accept",
+  change: "want_change",
+  ambiguous: "silent",
+};
+
 async function confirmReflection() {
   if (!selected.value || !authStore.accessToken) return;
   isSubmitting.value = true;
+  const destination = selected.value === "ambiguous" ? "/soulmate" : "/today";
   try {
-    await apiFetch(`/scroll/${chapterId}/pages/${pageId}/reflection`, {
+    // S-SD-3: map reflection branch to PageReaction — reuses existing endpoint
+    await apiFetch(`/scroll/pages/${pageId}/reaction`, {
       method: "POST",
-      body: JSON.stringify({ branch: selected.value }),
+      body: JSON.stringify({ reaction: BRANCH_TO_REACTION[selected.value] }),
       token: authStore.accessToken,
     });
-    // S-SD-3: ambiguous → soulmate for dialogue; maintain/change → home
-    if (selected.value === "ambiguous") {
-      void router.push("/soulmate");
-    } else {
-      void router.push("/today");
-    }
   } catch {
-    // Best-effort — still navigate
-    if (selected.value === "ambiguous") {
-      void router.push("/soulmate");
-    } else {
-      void router.push("/today");
-    }
+    // Best-effort — navigate regardless
   } finally {
     isSubmitting.value = false;
+    void router.push(destination);
   }
 }
 </script>
 
 <style scoped>
+.reflection-page__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  transition: color var(--transition-base);
+}
+
+.reflection-page__back:hover {
+  color: var(--color-accent-gold);
+}
+
 .reflection-page {
   min-height: 100vh;
   display: flex;

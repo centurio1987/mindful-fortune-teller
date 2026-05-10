@@ -1,7 +1,7 @@
 <template>
   <!-- P033: Memory management — view and delete AI memory items -->
   <div class="memory-management-page">
-    <AppHeader :title="ko.settings.memory" />
+    <AppHeader :title="ko.settings.memory" back-to="/settings" />
     <main class="memory-management-page__main">
       <p class="memory-management-page__desc">{{ ko.settings.memoryDesc }}</p>
       <div v-if="isLoading" class="memory-management-page__loading">

@@ -1,6 +1,16 @@
 <template>
   <header class="app-header">
-    <slot name="left" />
+    <div class="app-header__lead">
+      <RouterLink
+        v-if="backTo"
+        :to="backTo"
+        class="app-header__action app-header__back"
+        :aria-label="ko.nav.back"
+      >
+        <span aria-hidden="true">‹</span>
+      </RouterLink>
+      <slot name="left" />
+    </div>
     <h1 class="app-header__title">
       <slot>{{ title }}</slot>
     </h1>
@@ -19,14 +29,18 @@
 </template>
 
 <script setup lang="ts">
+import { ko } from "../copy/ko";
+
 withDefaults(
   defineProps<{
     title?: string;
     hasScrollNotification?: boolean;
+    backTo?: string;
   }>(),
   {
     title: "",
     hasScrollNotification: false,
+    backTo: "",
   }
 );
 </script>
@@ -47,6 +61,12 @@ withDefaults(
   color: var(--color-text-primary);
   letter-spacing: 0.05em;
   margin: 0;
+}
+
+.app-header__lead {
+  display: flex;
+  align-items: center;
+  min-width: 2.5rem;
 }
 
 .app-header__actions {
@@ -70,6 +90,11 @@ withDefaults(
 
 .app-header__action:hover {
   color: var(--color-accent-gold);
+}
+
+.app-header__back {
+  font-size: 1.75rem;
+  line-height: 1;
 }
 
 .app-header__dot {

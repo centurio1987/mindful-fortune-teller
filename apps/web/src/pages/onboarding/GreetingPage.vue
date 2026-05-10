@@ -6,7 +6,7 @@
       :partner-name="partnerName"
     />
     <div class="greeting-page__message">
-      <p class="greeting-page__ai-text">{{ ko.onboarding.greetingAiFirst }}</p>
+      <p class="greeting-page__ai-text">{{ aiGreeting }}</p>
     </div>
     <div class="greeting-page__choices">
       <button
@@ -29,15 +29,24 @@
 import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { usePartnerStore } from "../../stores/partner";
+import { ko } from "../../copy/ko";
 
 const router = useRouter();
 const partnerStore = usePartnerStore();
 
 const partnerId = computed(() => partnerStore.selectedPartner?.nameEn?.toLowerCase() ?? "ara");
 const partnerName = computed(() => partnerStore.selectedPartner?.name ?? "");
+const isCasual = computed(() => partnerStore.speechTone === "casual");
 
-// Greeting response choices (S-FC.3: text options)
-const choices = ["반가워요", "잘 부탁해요", "기대돼요"];
+// S-FC.3: greeting text and choices switch by speech tone
+const aiGreeting = computed(() =>
+  isCasual.value ? ko.onboarding.greetingAiFirstCasual : ko.onboarding.greetingAiFirst
+);
+const choices = computed(() =>
+  isCasual.value
+    ? ["반가워", "잘 부탁해", "기대돼"]
+    : ["반가워요", "잘 부탁해요", "기대돼요"]
+);
 
 function respond(_choice: string) {
   // User response noted — advance

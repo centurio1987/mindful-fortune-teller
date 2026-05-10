@@ -2,11 +2,11 @@
 import { apiFetch } from "./client";
 
 export async function getScroll(token: string) {
-  return apiFetch<{ scroll: unknown }>("/scroll", { token });
+  return apiFetch<unknown | null>("/scroll", { token });
 }
 
 export async function getScrollChapter(token: string, chapterId: string) {
-  return apiFetch<{ chapter: unknown; pages: unknown[] }>(`/scroll/chapters/${chapterId}`, {
+  return apiFetch<{ chapter: unknown }>(`/scroll/chapters/${chapterId}`, {
     token,
   });
 }

@@ -46,6 +46,7 @@ import {
   handleGetScrollChapters,
   handleGetScrollPage,
   handleGetScrollPages,
+  handleInitScroll,
   handlePageReaction,
   handleTriggerScroll,
 } from "./routes/scroll";
@@ -59,6 +60,7 @@ await migrateDb();
 
 Bun.serve({
   port: PORT,
+  idleTimeout: 60, // Claude API calls can take up to ~30s
   routes: {
     // Auth
     "/api/v1/auth/register": wrapMethods({ POST: handleRegister }),
@@ -111,6 +113,7 @@ Bun.serve({
 
     // Scroll
     "/api/v1/scroll": wrapMethods({ GET: handleGetScroll }),
+    "/api/v1/scroll/init": wrapMethods({ POST: handleInitScroll }),
     "/api/v1/scroll/chapters": wrapMethods({ GET: handleGetScrollChapters }),
     "/api/v1/scroll/chapters/:id": wrapMethods({ GET: handleGetScrollChapter }),
     "/api/v1/scroll/trigger": wrapMethods({ POST: handleTriggerScroll }),

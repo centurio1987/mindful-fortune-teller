@@ -1,7 +1,7 @@
 <template>
   <!-- P031: Basic info edit (name, birth, gender) -->
   <div class="basic-info-edit-page">
-    <AppHeader :title="ko.settings.basicInfo" />
+    <AppHeader :title="ko.settings.basicInfo" back-to="/settings" />
     <main class="basic-info-edit-page__main">
       <div v-if="isLoading" class="basic-info-edit-page__loading">
         <LoadingSpinner size="md" />
@@ -72,10 +72,12 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
+import { useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import ko from "../../copy/ko";
 import { useAuthStore } from "../../stores/auth";
 
+const router = useRouter();
 const authStore = useAuthStore();
 const isLoading = ref(true);
 const isSaving = ref(false);
@@ -121,6 +123,7 @@ async function save() {
       body: JSON.stringify({ ...form }),
       token: authStore.accessToken,
     });
+    router.push("/settings");
   } catch (e) {
     error.value = e instanceof Error ? e.message : ko.common.error;
   } finally {
@@ -216,6 +219,14 @@ async function save() {
   cursor: pointer;
   align-self: center;
   transition: opacity var(--transition-base);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.basic-info-edit-page__submit:active {
+  opacity: 0.8;
 }
 
 .basic-info-edit-page__submit:disabled {

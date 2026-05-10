@@ -44,9 +44,11 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useAuthStore } from "../../stores/auth";
+import { usePartnerStore } from "../../stores/partner";
 
 const router = useRouter();
 const authStore = useAuthStore();
+const partnerStore = usePartnerStore();
 const selected = ref<"formal" | "casual" | null>(null);
 const isLoading = ref(false);
 
@@ -63,6 +65,7 @@ async function confirm() {
       body: JSON.stringify({ speechTone: selected.value, userInitiated: true }),
       token: authStore.accessToken,
     });
+    partnerStore.setSpeechTone(selected.value);
     await router.push("/onboarding/greeting");
   } catch {
     // Stay on page

@@ -31,6 +31,8 @@
           class="mirror-init-page__tag-field"
           type="text"
           :placeholder="ko.mirror.addTag"
+          @compositionstart="isComposing = true"
+          @compositionend="isComposing = false"
           @keydown.enter.prevent="addTag"
         />
         <button type="button" class="mirror-init-page__tag-add" @click="addTag">
@@ -82,6 +84,7 @@ const tagsByArea = ref<Partial<Record<MirrorArea, Tag[]>>>({});
 const showEditModal = ref(false);
 const editingArea = ref<OnboardingArea | null>(null);
 const newTagContent = ref("");
+const isComposing = ref(false);
 
 const editingAreaLabel = computed(() =>
   editingArea.value ? areaLabelMap[editingArea.value] : null
@@ -98,6 +101,7 @@ function openEdit(area: OnboardingArea) {
 }
 
 async function addTag() {
+  if (isComposing.value) return;
   const content = newTagContent.value.trim();
   if (!content || !editingArea.value || !authStore.accessToken) return;
   try {
