@@ -21,8 +21,7 @@ export const useUserStore = defineStore("user", () => {
 
   function setMirrorOnboardingVisited(visited: boolean): void {
     mirrorOnboardingVisited.value = visited;
-    if (profile.value)
-      profile.value = { ...profile.value, mirrorOnboardingVisited: visited };
+    if (profile.value) profile.value = { ...profile.value, mirrorOnboardingVisited: visited };
   }
 
   function clearProfile(): void {

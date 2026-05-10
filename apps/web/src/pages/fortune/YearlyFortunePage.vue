@@ -38,8 +38,8 @@
 import { onMounted, ref } from "vue";
 import type { PeriodFortune } from "../../api/fortune.api";
 import * as fortuneApi from "../../api/fortune.api";
-import { useAuthStore } from "../../stores/auth";
 import { ko } from "../../copy/ko";
+import { useAuthStore } from "../../stores/auth";
 
 const authStore = useAuthStore();
 const isLoading = ref(true);

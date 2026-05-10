@@ -6,6 +6,8 @@
 
 ## 앱 화면
 ![demo1](demo-images/demo1.png)
+![demo2](demo-images/demo2.png)
+<video controls src="화면 기록 2026-05-10 오후 11.07.57.mov" title="Title"></video>
 
 ## 📖 프로젝트 개요
 
@@ -55,14 +57,23 @@
 ---
 
 ## 주요 개발 Artifacts
-[규칙](.claude/rules)
-[설계](design)
+- [규칙](.claude/rules)
+- [설계](design)
 
 ## 🚀 로컬 실행 방법
 
 ### 사전 요구사항
 
 - [Bun](https://bun.sh) 1.x 이상
+
+**환경설정(.env)**
+```bash
+ANTHROPIC_API_KEY=
+JWT_SECRET=
+DB_PATH=./data/mindful.db
+NODE_ENV=development
+```
+
 
 ### 실행 절차
 
@@ -118,6 +129,7 @@ bun run dev:server
 - 사용자 계정 / 클라우드 동기화
 - 감정 트렌드 시각화 (주간·월간 리포트)
 - 푸시 알림 (아침 체크인 리마인더)
+- UX 고도화 설계 및 구현
 - 다양한 포춘텔링 테마 추가 (오라클 카드, 룬 등)
 
 ---

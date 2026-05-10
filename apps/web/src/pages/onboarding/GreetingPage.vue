@@ -28,8 +28,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
-import { usePartnerStore } from "../../stores/partner";
 import { ko } from "../../copy/ko";
+import { usePartnerStore } from "../../stores/partner";
 
 const router = useRouter();
 const partnerStore = usePartnerStore();
@@ -43,9 +43,7 @@ const aiGreeting = computed(() =>
   isCasual.value ? ko.onboarding.greetingAiFirstCasual : ko.onboarding.greetingAiFirst
 );
 const choices = computed(() =>
-  isCasual.value
-    ? ["반가워", "잘 부탁해", "기대돼"]
-    : ["반가워요", "잘 부탁해요", "기대돼요"]
+  isCasual.value ? ["반가워", "잘 부탁해", "기대돼"] : ["반가워요", "잘 부탁해요", "기대돼요"]
 );
 
 function respond(_choice: string) {

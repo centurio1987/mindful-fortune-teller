@@ -41,13 +41,16 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
 import { useConversation } from "../../composables/useConversation";
+import { useCurrentPartner } from "../../composables/useCurrentPartner";
 
+const { loadPartner } = useCurrentPartner();
 const { messages, isLoading, startConversation, loadMessages, sendMessage } = useConversation();
 
 const inputText = ref("");
 const logRef = ref<HTMLElement | null>(null);
 
 onMounted(async () => {
+  await loadPartner();
   await startConversation("fortune_based");
   await loadMessages();
 });

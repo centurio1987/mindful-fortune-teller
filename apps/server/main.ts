@@ -39,7 +39,12 @@ import {
   handleMarkNotificationRead,
   handleUpdateNotificationSettings,
 } from "./routes/notifications";
-import { handleGetCurrentPartner, handleGetPartners, handleSelectPartner, handleUpdateSpeechTone } from "./routes/partners";
+import {
+  handleGetCurrentPartner,
+  handleGetPartners,
+  handleSelectPartner,
+  handleUpdateSpeechTone,
+} from "./routes/partners";
 import {
   handleGetScroll,
   handleGetScrollChapter,

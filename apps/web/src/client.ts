@@ -93,9 +93,7 @@ router.beforeEach((to) => {
   const authStore = useAuthStore();
   const userStore = useUserStore();
 
-  const isAlwaysPublic = ALWAYS_PUBLIC.some(
-    (p) => to.path === p || to.path.startsWith(`${p}/`)
-  );
+  const isAlwaysPublic = ALWAYS_PUBLIC.some((p) => to.path === p || to.path.startsWith(`${p}/`));
   if (isAlwaysPublic) return;
 
   const isOnboardingPath = to.path.startsWith("/onboarding/");
@@ -110,7 +108,8 @@ router.beforeEach((to) => {
   const step = userStore.onboardingStep;
   if (!step) return;
 
-  const isCompleted = step === "completed" || (step === "mirror" && userStore.mirrorOnboardingVisited);
+  const isCompleted =
+    step === "completed" || (step === "mirror" && userStore.mirrorOnboardingVisited);
 
   if (isCompleted && isOnboardingPath) {
     // 완료 사용자가 온보딩 경로로 회귀 시도 → 메인으로

@@ -37,8 +37,8 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
-import { useAuthStore } from "../../stores/auth";
 import { ko } from "../../copy/ko";
+import { useAuthStore } from "../../stores/auth";
 
 const route = useRoute();
 const router = useRouter();

@@ -1,10 +1,16 @@
-import type { DailyFortune } from "@wrtn/shared";
 // api/fortune.api.ts — fortune endpoints
 import { apiFetch } from "./client";
 
 export async function getTodayFortune(token: string) {
-  // TODO: implement
-  return apiFetch<{ headlineText: string; viewed: boolean }>("/fortune/today", { token });
+  return apiFetch<{
+    id: string;
+    headlineText: string;
+    fullContent: string | null;
+    tarotCard: { id: string } | null;
+    actionFrame: { careful: string | null; focus: string | null; prevent: string | null };
+    viewed: boolean;
+    generatedAt: string;
+  }>("/fortune/today", { token });
 }
 
 export async function viewTodayFortune(token: string) {

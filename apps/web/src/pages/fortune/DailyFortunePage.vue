@@ -13,8 +13,19 @@
       <div v-if="fortune.viewed && fortune.fullContent" class="daily-fortune-page__content">
         <p class="daily-fortune-page__full-content">{{ fortune.fullContent }}</p>
         <!-- Action frame (S-DF-1.2: 조심·집중·예방 행동 프레임) -->
-        <div v-if="actionFrame" class="daily-fortune-page__action-frame">
-          <span class="daily-fortune-page__action-label">{{ actionFrame }}</span>
+        <div v-if="hasActionFrame" class="daily-fortune-page__action-frame">
+          <div v-if="actionFrame?.careful" class="daily-fortune-page__action-item">
+            <span class="daily-fortune-page__action-label">{{ ko.fortune.actionCareful }}</span>
+            <span class="daily-fortune-page__action-text">{{ actionFrame.careful }}</span>
+          </div>
+          <div v-if="actionFrame?.focus" class="daily-fortune-page__action-item">
+            <span class="daily-fortune-page__action-label">{{ ko.fortune.actionFocus }}</span>
+            <span class="daily-fortune-page__action-text">{{ actionFrame.focus }}</span>
+          </div>
+          <div v-if="actionFrame?.prevent" class="daily-fortune-page__action-item">
+            <span class="daily-fortune-page__action-label">{{ ko.fortune.actionPrevent }}</span>
+            <span class="daily-fortune-page__action-text">{{ actionFrame.prevent }}</span>
+          </div>
         </div>
         <!-- Talk with partner (S-DF-2: fortune-based conversation) -->
         <RouterLink
@@ -46,8 +57,17 @@ onMounted(async () => {
 });
 
 const actionFrame = computed(() => {
-  const af = (fortune.value as { actionFrame?: { label?: string } } | null)?.actionFrame;
-  return af?.label ?? null;
+  const af = (
+    fortune.value as {
+      actionFrame?: { careful: string | null; focus: string | null; prevent: string | null };
+    } | null
+  )?.actionFrame;
+  return af ?? null;
+});
+
+const hasActionFrame = computed(() => {
+  const af = actionFrame.value;
+  return Boolean(af && (af.careful || af.focus || af.prevent));
 });
 </script>
 
@@ -80,8 +100,17 @@ const actionFrame = computed(() => {
 }
 
 .daily-fortune-page__action-frame {
-  padding: var(--spacing-3) var(--spacing-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4) var(--spacing-5);
   border-left: 2px solid var(--color-accent-gold);
+}
+
+.daily-fortune-page__action-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
 }
 
 .daily-fortune-page__action-label {
@@ -89,6 +118,13 @@ const actionFrame = computed(() => {
   font-size: var(--font-size-sm);
   color: var(--color-accent-gold);
   letter-spacing: 0.05em;
+}
+
+.daily-fortune-page__action-text {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-loose);
 }
 
 .daily-fortune-page__chat-link {

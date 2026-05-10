@@ -13,7 +13,13 @@ export async function handleGetTodayFortune(req: BunRequest): Promise<Response> 
     return apiSuccess({
       id: fortune.id,
       headlineText: fortune.headlineText,
+      fullContent: fortune.viewed ? fortune.fullContent : null,
       tarotCard: fortune.tarotCardId ? { id: fortune.tarotCardId } : null,
+      actionFrame: {
+        careful: fortune.viewed ? fortune.actionFrameCareful : null,
+        focus: fortune.viewed ? fortune.actionFrameFocus : null,
+        prevent: fortune.viewed ? fortune.actionFramePrevent : null,
+      },
       viewed: fortune.viewed,
       generatedAt: fortune.generatedAt,
     });
