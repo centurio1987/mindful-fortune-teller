@@ -58,8 +58,9 @@ export function useConversation() {
     error.value = null;
 
     // Optimistically add user message
+    const optimisticId = `temp-${Date.now()}`;
     const optimisticMsg = {
-      id: `temp-${Date.now()}`,
+      id: optimisticId,
       conversationId: convId,
       role: "user" as const,
       content,
@@ -75,15 +76,27 @@ export function useConversation() {
 
       // data-flow.md §2 alt block: safety intercept takes priority over all side-effects
       const isIntercepted = safety.check({
-        message: response.message as { content: string },
-        safetyTriggered: (response as { safetyTriggered?: boolean }).safetyTriggered,
+        message: response.aiMessage as { content: string } | undefined,
+        safetyConcern: response.safetyConcern,
         mirrorSuggestion: response.mirrorSuggestion,
         scrollSuggestion: response.scrollSuggestion,
       });
 
-      // Only process suggestions if NOT intercepted (data-flow.md §2 alt block constraint)
-      if (!isIntercepted) {
-        convStore.addMessage(response.message as Parameters<typeof convStore.addMessage>[0]);
+      // Replace optimistic placeholder with the server-confirmed user message
+      // so subsequent renders use the canonical id.
+      const idx = convStore.messages.findIndex((m) => m.id === optimisticId);
+      if (idx >= 0 && response.userMessage) {
+        convStore.messages.splice(
+          idx,
+          1,
+          response.userMessage as Parameters<typeof convStore.addMessage>[0]
+        );
+      }
+
+      // Only process AI message and suggestions if NOT intercepted
+      // (data-flow.md §2 alt block constraint).
+      if (!isIntercepted && response.aiMessage) {
+        convStore.addMessage(response.aiMessage as Parameters<typeof convStore.addMessage>[0]);
         if (response.mirrorSuggestion) {
           mirrorSuggestion.value = response.mirrorSuggestion;
         }

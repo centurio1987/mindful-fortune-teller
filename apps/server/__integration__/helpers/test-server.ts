@@ -4,7 +4,7 @@
 // global DB singleton conflicts between parallel test files.
 import { Database } from "bun:sqlite";
 import type { BunRequest } from "bun";
-import { setDb } from "../../db/database";
+import { setDb, withDb } from "../../db/database";
 import { seedFortuneCardsIfEmpty } from "../../repositories/fortune-repo";
 import { seedPartnersIfEmpty } from "../../repositories/partner-repo";
 import { handleLogin, handleLogout, handleRefresh, handleRegister } from "../../routes/auth";
@@ -198,6 +198,16 @@ CREATE TABLE IF NOT EXISTS FortuneNotification (
   isRead INTEGER NOT NULL DEFAULT 0, isPersistent INTEGER NOT NULL DEFAULT 0,
   triggeredAt TEXT NOT NULL DEFAULT (datetime('now')), readAt TEXT, expiresAt TEXT
 );
+
+CREATE TABLE IF NOT EXISTS NotificationSettings (
+  userId                       TEXT PRIMARY KEY REFERENCES User(id) ON DELETE CASCADE,
+  scrollNotification           INTEGER NOT NULL DEFAULT 1 CHECK(scrollNotification IN (0, 1)),
+  monthlyFortuneNotification   INTEGER NOT NULL DEFAULT 1 CHECK(monthlyFortuneNotification IN (0, 1)),
+  yearlyFortuneNotification    INTEGER NOT NULL DEFAULT 1 CHECK(yearlyFortuneNotification IN (0, 1)),
+  journalReminderEnabled       INTEGER NOT NULL DEFAULT 0 CHECK(journalReminderEnabled IN (0, 1)),
+  journalReminderTimes         TEXT NOT NULL DEFAULT '[]',
+  updatedAt                    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 /** Route table: method + path → handler */
@@ -337,55 +347,28 @@ export function createTestServer(): TestServer {
   db.run(SCHEMA);
   setDb(db);
 
-  // Seed static data
-  seedPartnersIfEmpty();
-  seedFortuneCardsIfEmpty();
+  // Seed static data inside the per-server DB scope so they target the right DB
+  withDb(db, () => {
+    seedPartnersIfEmpty();
+    seedFortuneCardsIfEmpty();
+  });
 
   async function dispatchRequest(path: string, init?: RequestInit): Promise<Response> {
-    // Ensure DB is set for this test's context
-    setDb(db);
+    return withDb(db, async () => {
+      const url = `http://localhost${path}`;
+      const req = new Request(url, init);
+      const method = req.method.toUpperCase();
 
-    const url = `http://localhost${path}`;
-    const req = new Request(url, init);
-    const method = req.method.toUpperCase();
+      // Parse pathname only (ignore query string for routing)
+      const pathname = new URL(url).pathname;
 
-    // Parse pathname only (ignore query string for routing)
-    const pathname = new URL(url).pathname;
-
-    // Try exact routes first
-    const exactRoute = routes[pathname];
-    if (exactRoute) {
-      const handler = exactRoute[method];
-      if (handler) {
-        try {
-          return await handler(req as BunRequest<string>);
-        } catch (err) {
-          if (err instanceof Response) return err;
-          console.error("[test-server] handler error", err);
-          return Response.json(
-            { ok: false, error: { code: "INTERNAL_ERROR", message: String(err) } },
-            { status: 500 }
-          );
-        }
-      }
-      return Response.json(
-        { ok: false, error: { code: "NOT_FOUND", message: "Method not allowed" } },
-        { status: 405 }
-      );
-    }
-
-    // Try param routes
-    for (const route of paramRoutes) {
-      const match = pathname.match(route.pattern);
-      if (match) {
-        const params: Record<string, string> = {};
-        route.paramNames.forEach((name, i) => {
-          params[name] = match[i + 1] ?? "";
-        });
-        const handler = route.methods[method];
+      // Try exact routes first
+      const exactRoute = routes[pathname];
+      if (exactRoute) {
+        const handler = exactRoute[method];
         if (handler) {
           try {
-            return await handler(params, req);
+            return await handler(req as BunRequest<string>);
           } catch (err) {
             if (err instanceof Response) return err;
             console.error("[test-server] handler error", err);
@@ -400,15 +383,43 @@ export function createTestServer(): TestServer {
           { status: 405 }
         );
       }
-    }
 
-    return Response.json(
-      {
-        ok: false,
-        error: { code: "NOT_FOUND", message: `Route not found: ${method} ${pathname}` },
-      },
-      { status: 404 }
-    );
+      // Try param routes
+      for (const route of paramRoutes) {
+        const match = pathname.match(route.pattern);
+        if (match) {
+          const params: Record<string, string> = {};
+          route.paramNames.forEach((name, i) => {
+            params[name] = match[i + 1] ?? "";
+          });
+          const handler = route.methods[method];
+          if (handler) {
+            try {
+              return await handler(params, req);
+            } catch (err) {
+              if (err instanceof Response) return err;
+              console.error("[test-server] handler error", err);
+              return Response.json(
+                { ok: false, error: { code: "INTERNAL_ERROR", message: String(err) } },
+                { status: 500 }
+              );
+            }
+          }
+          return Response.json(
+            { ok: false, error: { code: "NOT_FOUND", message: "Method not allowed" } },
+            { status: 405 }
+          );
+        }
+      }
+
+      return Response.json(
+        {
+          ok: false,
+          error: { code: "NOT_FOUND", message: `Route not found: ${method} ${pathname}` },
+        },
+        { status: 404 }
+      );
+    });
   }
 
   return {

@@ -67,17 +67,20 @@ export async function handlePostBasicInfo(req: BunRequest): Promise<Response> {
   try {
     const user = await userService.saveBasicInfo(userId, parsed.data);
 
-    // Fire-and-forget: pre-generate fortune after basic info saved (data-flow.md §3)
-    // The fortune-service is implemented in B3; we import it here lazily to avoid circular deps
-    import("../services/fortune-service")
-      .then(({ preGenerateFortune }) => {
-        preGenerateFortune(userId).catch((err: Error) =>
-          console.error("[fortune] pre-generate failed", err.message)
-        );
-      })
-      .catch(() => {
-        /* fortune-service may not be fully wired yet in Phase 1 */
-      });
+    // Fire-and-forget: pre-generate fortune after basic info saved (data-flow.md §3).
+    // Skip in test mode — the async task outlives the test's in-memory DB and
+    // surfaces as "Database has closed" / FOREIGN KEY noise in the test log.
+    if (process.env.NODE_ENV !== "test") {
+      import("../services/fortune-service")
+        .then(({ preGenerateFortune }) => {
+          preGenerateFortune(userId).catch((err: Error) =>
+            console.error("[fortune] pre-generate failed", err.message)
+          );
+        })
+        .catch(() => {
+          /* fortune-service may not be fully wired yet in Phase 1 */
+        });
+    }
 
     return apiSuccess({ id: user.id }, 200);
   } catch (err) {

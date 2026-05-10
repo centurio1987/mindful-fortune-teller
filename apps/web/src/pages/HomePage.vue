@@ -15,6 +15,7 @@
           @reveal="revealFortune"
         />
       </div>
+      <p v-if="error" class="home-page__error">{{ error }}</p>
       <div v-if="fortune?.viewed" class="home-page__actions">
         <RouterLink to="/fortune/daily" class="home-page__action-link">
           {{ ko.fortune.reveal }}
@@ -31,7 +32,13 @@ import { onMounted } from "vue";
 import { useChangeNotification } from "../composables/useChangeNotification";
 import { useTodayFortune } from "../composables/useTodayFortune";
 
-const { todayFortune: fortune, loadTodayFortune, revealFortune, isLoading } = useTodayFortune();
+const {
+  todayFortune: fortune,
+  loadTodayFortune,
+  revealFortune,
+  isLoading,
+  error,
+} = useTodayFortune();
 const {
   pendingToast,
   hasNew: hasNewNotification,
@@ -90,5 +97,14 @@ onMounted(async () => {
   padding: var(--spacing-2) var(--spacing-6);
   border: 1px solid rgba(232, 199, 126, 0.3);
   border-radius: var(--radius-full);
+}
+
+.home-page__error {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin: 0;
+  line-height: var(--line-height-loose);
 }
 </style>

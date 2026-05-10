@@ -1,8 +1,9 @@
 // api/mirror.api.ts — mirror endpoints
+import type { Mirror } from "../stores/mirror";
 import { apiFetch } from "./client";
 
 export async function getMirror(token: string) {
-  return apiFetch<{ mirror: unknown }>("/mirror", { token });
+  return apiFetch<Mirror>("/mirror", { token });
 }
 
 export async function updateMirrorTags(token: string, tags: unknown[]) {

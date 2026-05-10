@@ -17,9 +17,9 @@ export function useMirror() {
     isLoading.value = true;
     error.value = null;
     try {
-      const { mirror } = await mirrorApi.getMirror(authStore.accessToken);
-      if (mirror)
-        mirrorStore.setMirror(mirror as unknown as Parameters<typeof mirrorStore.setMirror>[0]);
+      const mirrorData = await mirrorApi.getMirror(authStore.accessToken);
+      if (mirrorData)
+        mirrorStore.setMirror(mirrorData as unknown as Parameters<typeof mirrorStore.setMirror>[0]);
     } catch (e) {
       error.value = e instanceof Error ? e.message : "거울을 불러오지 못했어요";
     } finally {

@@ -13,6 +13,18 @@ export async function handleGetScroll(req: BunRequest): Promise<Response> {
   return apiSuccess(scroll);
 }
 
+/** GET /api/v1/scroll/chapters — list chapters with main/sub hierarchy */
+export async function handleGetScrollChapters(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const url = new URL(req.url);
+  const typeRaw = url.searchParams.get("type");
+  const type =
+    typeRaw === "prologue" || typeRaw === "main" || typeRaw === "sub" ? typeRaw : undefined;
+
+  const result = scrollService.listChapters(userId, type);
+  return apiSuccess(result);
+}
+
 /** GET /api/v1/scroll/chapters/:id — get a single chapter with its pages */
 export async function handleGetScrollChapter(
   req: BunRequest<"/api/v1/scroll/chapters/:id">
@@ -23,6 +35,40 @@ export async function handleGetScrollChapter(
   try {
     const chapter = scrollService.getChapter(chapterId, userId);
     return apiSuccess({ chapter });
+  } catch (err) {
+    const e = err as { code?: ErrorCode; status?: number; message?: string };
+    return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
+  }
+}
+
+/** GET /api/v1/scroll/pages — paginated page list with sort/theme/keyword filters */
+export async function handleGetScrollPages(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const url = new URL(req.url);
+  const sortRaw = url.searchParams.get("sort");
+  const limitRaw = url.searchParams.get("limit");
+  const limit = limitRaw ? Math.max(1, Math.min(100, Number.parseInt(limitRaw, 10) || 20)) : 20;
+
+  const result = scrollService.listPages(userId, {
+    sort: sortRaw === "theme" ? "theme" : "latest",
+    theme: url.searchParams.get("theme") ?? undefined,
+    keyword: url.searchParams.get("keyword") ?? undefined,
+    cursor: url.searchParams.get("cursor") ?? undefined,
+    limit,
+  });
+  return apiSuccess(result);
+}
+
+/** GET /api/v1/scroll/pages/:pageId — single page detail (marks readAt) */
+export async function handleGetScrollPage(
+  req: BunRequest<"/api/v1/scroll/pages/:pageId">
+): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const pageId = req.params.pageId;
+
+  try {
+    const page = scrollService.getPage(pageId, userId);
+    return apiSuccess(page);
   } catch (err) {
     const e = err as { code?: ErrorCode; status?: number; message?: string };
     return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);

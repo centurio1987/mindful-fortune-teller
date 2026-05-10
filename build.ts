@@ -1,5 +1,5 @@
-import { compileScript, compileStyleAsync, compileTemplate, parse } from "@vue/compiler-sfc";
 import { createHash } from "node:crypto";
+import { compileScript, compileStyleAsync, compileTemplate, parse } from "@vue/compiler-sfc";
 import type { BunPlugin } from "bun";
 
 const vuePlugin: BunPlugin = {
@@ -25,7 +25,11 @@ const vuePlugin: BunPlugin = {
           // Inline template only for <script setup> — regular <script> handles it separately
           inlineTemplate: !!descriptor.scriptSetup && !!descriptor.template,
           templateOptions: descriptor.scriptSetup
-            ? { scoped: hasScoped, id, compilerOptions: { scopeId: hasScoped ? scopeId : undefined } }
+            ? {
+                scoped: hasScoped,
+                id,
+                compilerOptions: { scopeId: hasScoped ? scopeId : undefined },
+              }
             : undefined,
         });
         // Rename the default export so we can append __scopeId / styles after it
@@ -43,7 +47,7 @@ const vuePlugin: BunPlugin = {
           scoped: hasScoped,
           compilerOptions: { scopeId: hasScoped ? scopeId : undefined },
         });
-        output += "\n" + tpl.code;
+        output += `\n${tpl.code}`;
         output += "\n_sfc_main.render = render;";
       }
 
@@ -83,7 +87,7 @@ const result = await Bun.build({
   entrypoints: ["apps/web/src/client.ts"],
   outdir: "dist/assets",
   target: "browser",
-  splitting: true,
+  splitting: false,
   plugins: [vuePlugin],
   define: {
     __VUE_OPTIONS_API__: "true",
@@ -97,4 +101,6 @@ if (!result.success) {
   process.exit(1);
 }
 
+// Build script output is intentional; not application logging.
+// biome-ignore lint/suspicious/noConsoleLog: build script output
 console.log(`Built ${result.outputs.length} files`);

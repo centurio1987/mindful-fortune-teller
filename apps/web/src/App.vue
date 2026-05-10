@@ -3,5 +3,6 @@
 </template>
 
 <script setup lang="ts">
-// TODO: implement global layout, auth guard, etc.
+// Auth guard is in router/index.ts (beforeEach hook).
+// Global layout and navigation are handled per-page via AppHeader / BottomNav.
 </script>

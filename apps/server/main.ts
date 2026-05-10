@@ -1,4 +1,5 @@
 import { migrateDb } from "./db/migrate";
+import { wrapMethods } from "./middleware/error";
 // apps/server/main.ts — Bun.serve entry point
 import { handleLogin, handleLogout, handleRefresh, handleRegister } from "./routes/auth";
 import {
@@ -19,9 +20,10 @@ import {
   handleGetJournalPrompt,
   handleGetJournalTree,
   handleGetJournals,
+  handleGetJournalsByTreeNode,
   handleUpdateJournal,
 } from "./routes/journals";
-import { handleDeleteMemory, handleGetMemory } from "./routes/memory";
+import { handleDeleteAllMemory, handleDeleteMemory, handleGetMemory } from "./routes/memory";
 import {
   handleAddMirrorTag,
   handleConfirmMirrorTag,
@@ -31,14 +33,19 @@ import {
   handleUpdateMirrorTags,
 } from "./routes/mirror";
 import {
+  handleGetNotificationSettings,
   handleGetNotifications,
   handleGetUnreadCount,
   handleMarkNotificationRead,
+  handleUpdateNotificationSettings,
 } from "./routes/notifications";
-import { handleGetPartners, handleSelectPartner, handleUpdateSpeechTone } from "./routes/partners";
+import { handleGetCurrentPartner, handleGetPartners, handleSelectPartner, handleUpdateSpeechTone } from "./routes/partners";
 import {
   handleGetScroll,
   handleGetScrollChapter,
+  handleGetScrollChapters,
+  handleGetScrollPage,
+  handleGetScrollPages,
   handlePageReaction,
   handleTriggerScroll,
 } from "./routes/scroll";
@@ -54,63 +61,75 @@ Bun.serve({
   port: PORT,
   routes: {
     // Auth
-    "/api/v1/auth/register": { POST: handleRegister },
-    "/api/v1/auth/login": { POST: handleLogin },
-    "/api/v1/auth/refresh": { POST: handleRefresh },
-    "/api/v1/auth/logout": { POST: handleLogout },
+    "/api/v1/auth/register": wrapMethods({ POST: handleRegister }),
+    "/api/v1/auth/login": wrapMethods({ POST: handleLogin }),
+    "/api/v1/auth/refresh": wrapMethods({ POST: handleRefresh }),
+    "/api/v1/auth/logout": wrapMethods({ POST: handleLogout }),
 
     // Users
-    "/api/v1/users/me": { GET: handleGetMe, PATCH: handlePatchMe },
-    "/api/v1/users/me/basic-info": { POST: handlePostBasicInfo },
+    "/api/v1/users/me": wrapMethods({ GET: handleGetMe, PATCH: handlePatchMe }),
+    "/api/v1/users/me/basic-info": wrapMethods({ POST: handlePostBasicInfo }),
 
     // Partners
-    "/api/v1/partners": { GET: handleGetPartners },
-    "/api/v1/partners/select": { PUT: handleSelectPartner },
-    "/api/v1/partners/speech-tone": { PATCH: handleUpdateSpeechTone },
+    "/api/v1/partners": wrapMethods({ GET: handleGetPartners }),
+    "/api/v1/partners/me": wrapMethods({ GET: handleGetCurrentPartner }),
+    "/api/v1/partners/select": wrapMethods({ PUT: handleSelectPartner }),
+    "/api/v1/partners/speech-tone": wrapMethods({ PATCH: handleUpdateSpeechTone }),
 
     // Conversations
-    "/api/v1/conversations": { POST: handleCreateConversation },
-    "/api/v1/conversations/:id/messages": {
+    "/api/v1/conversations": wrapMethods({ POST: handleCreateConversation }),
+    "/api/v1/conversations/:id/messages": wrapMethods({
       GET: handleGetMessages,
       POST: handlePostMessage,
-    },
+    }),
 
     // Journals
-    "/api/v1/journals/prompt": { GET: handleGetJournalPrompt },
-    "/api/v1/journals/tree": { GET: handleGetJournalTree },
-    "/api/v1/journals": { GET: handleGetJournals, POST: handleCreateJournal },
-    "/api/v1/journals/:id": {
+    "/api/v1/journals/prompt": wrapMethods({ GET: handleGetJournalPrompt }),
+    "/api/v1/journals/tree/nodes/:nodeId": wrapMethods({ GET: handleGetJournalsByTreeNode }),
+    "/api/v1/journals/tree": wrapMethods({ GET: handleGetJournalTree }),
+    "/api/v1/journals": wrapMethods({ GET: handleGetJournals, POST: handleCreateJournal }),
+    "/api/v1/journals/:id": wrapMethods({
       GET: handleGetJournal,
       PATCH: handleUpdateJournal,
       DELETE: handleDeleteJournal,
-    },
+    }),
 
     // Mirror
-    "/api/v1/mirror": { GET: handleGetMirror, PATCH: handleUpdateMirrorBase },
-    "/api/v1/mirror/tags": { POST: handleAddMirrorTag, PUT: handleUpdateMirrorTags },
-    "/api/v1/mirror/tags/:id": { DELETE: handleRemoveMirrorTag },
-    "/api/v1/mirror/tags/:id/confirm": { POST: handleConfirmMirrorTag },
+    "/api/v1/mirror": wrapMethods({ GET: handleGetMirror, PATCH: handleUpdateMirrorBase }),
+    "/api/v1/mirror/tags": wrapMethods({
+      POST: handleAddMirrorTag,
+      PUT: handleUpdateMirrorTags,
+    }),
+    "/api/v1/mirror/tags/:id": wrapMethods({ DELETE: handleRemoveMirrorTag }),
+    "/api/v1/mirror/tags/:id/confirm": wrapMethods({ POST: handleConfirmMirrorTag }),
 
     // Fortune
-    "/api/v1/fortune/today": { GET: handleGetTodayFortune },
-    "/api/v1/fortune/today/view": { POST: handleViewTodayFortune },
-    "/api/v1/fortune/monthly": { GET: handleGetMonthlyFortune },
-    "/api/v1/fortune/yearly": { GET: handleGetYearlyFortune },
+    "/api/v1/fortune/today": wrapMethods({ GET: handleGetTodayFortune }),
+    "/api/v1/fortune/today/view": wrapMethods({ POST: handleViewTodayFortune }),
+    "/api/v1/fortune/monthly": wrapMethods({ GET: handleGetMonthlyFortune }),
+    "/api/v1/fortune/yearly": wrapMethods({ GET: handleGetYearlyFortune }),
 
     // Scroll
-    "/api/v1/scroll": { GET: handleGetScroll },
-    "/api/v1/scroll/chapters/:id": { GET: handleGetScrollChapter },
-    "/api/v1/scroll/trigger": { POST: handleTriggerScroll },
-    "/api/v1/scroll/pages/:id/reaction": { POST: handlePageReaction },
+    "/api/v1/scroll": wrapMethods({ GET: handleGetScroll }),
+    "/api/v1/scroll/chapters": wrapMethods({ GET: handleGetScrollChapters }),
+    "/api/v1/scroll/chapters/:id": wrapMethods({ GET: handleGetScrollChapter }),
+    "/api/v1/scroll/trigger": wrapMethods({ POST: handleTriggerScroll }),
+    "/api/v1/scroll/pages": wrapMethods({ GET: handleGetScrollPages }),
+    "/api/v1/scroll/pages/:pageId": wrapMethods({ GET: handleGetScrollPage }),
+    "/api/v1/scroll/pages/:id/reaction": wrapMethods({ POST: handlePageReaction }),
 
     // Memory
-    "/api/v1/memory": { GET: handleGetMemory },
-    "/api/v1/memory/:id": { DELETE: handleDeleteMemory },
+    "/api/v1/memory": wrapMethods({ GET: handleGetMemory, DELETE: handleDeleteAllMemory }),
+    "/api/v1/memory/:id": wrapMethods({ DELETE: handleDeleteMemory }),
 
     // Notifications
-    "/api/v1/notifications/unread-count": { GET: handleGetUnreadCount },
-    "/api/v1/notifications": { GET: handleGetNotifications },
-    "/api/v1/notifications/:id/read": { PATCH: handleMarkNotificationRead },
+    "/api/v1/notifications/unread-count": wrapMethods({ GET: handleGetUnreadCount }),
+    "/api/v1/notifications/settings": wrapMethods({
+      GET: handleGetNotificationSettings,
+      PATCH: handleUpdateNotificationSettings,
+    }),
+    "/api/v1/notifications": wrapMethods({ GET: handleGetNotifications }),
+    "/api/v1/notifications/:id/read": wrapMethods({ PATCH: handleMarkNotificationRead }),
 
     // CSS design tokens served from source
     "/styles/tokens.css": async () => {
@@ -141,8 +160,23 @@ Bun.serve({
       return new Response(file, { headers: { "Content-Type": contentType } });
     },
 
-    // SSR catch-all
-    "/*": ssrHandler,
+    // SSR catch-all — but unmatched /api/v1/* must 404 instead of falling through to HTML
+    "/*": async (req) => {
+      const url = new URL(req.url);
+      if (url.pathname.startsWith("/api/v1/")) {
+        return Response.json(
+          {
+            ok: false,
+            error: {
+              code: "NOT_FOUND",
+              message: `No route: ${req.method} ${url.pathname}`,
+            },
+          },
+          { status: 404 }
+        );
+      }
+      return ssrHandler(req);
+    },
   },
   development: {
     hmr: true,

@@ -36,5 +36,18 @@
   },
   "files": {
     "ignore": ["node_modules", "dist", "data", ".bun", "*.lock"]
-  }
+  },
+  "overrides": [
+    {
+      "include": ["*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 import type { ErrorCode } from "@wrtn/shared";
-// apps/server/routes/memory.ts — GET /memory, DELETE /memory/:id
+// apps/server/routes/memory.ts — GET /memory, DELETE /memory, DELETE /memory/:id
 import type { BunRequest } from "bun";
 import { verifyAuth } from "../middleware/auth";
 import { apiError, apiSuccess } from "../middleware/error";
@@ -24,4 +24,11 @@ export async function handleDeleteMemory(req: BunRequest<"/api/v1/memory/:id">):
     const e = err as { code?: ErrorCode; status?: number; message?: string };
     return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
   }
+}
+
+/** DELETE /api/v1/memory — bulk delete every memory owned by the user. */
+export async function handleDeleteAllMemory(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const deletedCount = memoryService.deleteAllMemories(userId);
+  return apiSuccess({ deleted: true, deletedCount });
 }

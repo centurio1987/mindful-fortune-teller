@@ -5,8 +5,8 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 
 export interface ConversationResponse {
-  message: { content: string };
-  safetyTriggered?: boolean;
+  message?: { content: string };
+  safetyConcern?: boolean;
   mirrorSuggestion?: unknown;
   scrollSuggestion?: unknown;
 }
@@ -17,14 +17,14 @@ export function useSafetyIntercept() {
 
   /**
    * Inspects a conversation response for safety signals.
-   * If safetyTriggered is true: navigates to P017 and returns true.
+   * If safetyConcern is true: navigates to P017 and returns true.
    * In that case callers MUST NOT process mirrorSuggestion or scrollSuggestion.
    *
    * ADR: data-flow.md §2 alt block — crisis signal stops all side-effects.
    * No automatic mirror/scroll writes occur in safety mode.
    */
   function check(response: ConversationResponse): boolean {
-    if (response.safetyTriggered) {
+    if (response.safetyConcern) {
       intercepted.value = true;
       // Navigate to safety page (P017) — async, non-blocking
       void router.push("/soulmate/safety");

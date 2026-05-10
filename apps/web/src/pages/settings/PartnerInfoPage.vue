@@ -73,8 +73,8 @@ async function changeTone(tone: "formal" | "casual") {
     const { useAuthStore } = await import("../../stores/auth");
     const authStore = useAuthStore();
     if (!authStore.accessToken) return;
-    await apiFetch("/partners/me/speech-tone", {
-      method: "PUT",
+    await apiFetch("/partners/speech-tone", {
+      method: "PATCH",
       body: JSON.stringify({ speechTone: tone }),
       token: authStore.accessToken,
     });

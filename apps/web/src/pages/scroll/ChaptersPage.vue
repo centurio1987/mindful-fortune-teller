@@ -47,8 +47,16 @@ const allChapters = computed<ScrollChapter[]>(() => {
 
 onMounted(() => loadScroll());
 
+// Navigate to first page of the chapter (S-SD-5: chapter → first page entry)
 function selectChapter(chapterId: string) {
-  void router.push(`/scroll/chapters/${chapterId}`);
+  const chapter = allChapters.value.find((c) => c.id === chapterId);
+  const firstPageId = chapter?.pages?.[0]?.id;
+  if (firstPageId) {
+    void router.push(`/scroll/${chapterId}/${firstPageId}`);
+  } else {
+    // Chapter has no pages yet — go back to scroll main
+    void router.push("/scroll");
+  }
 }
 </script>
 

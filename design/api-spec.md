@@ -1023,3 +1023,99 @@
   }
 }
 ```
+
+---
+
+# 개정 (Revisions)
+
+## 공통 응답 형식.v2 — 2026-05-10
+> 기반: 본문 §기본 정보 (v1) — `{ "success": true, "data": ..., "error": null }`
+> 사유: 구현 단계에서 `.claude/rules/conventions.md` §5-1이 `{ ok: true, data: ... }` 형태를 채택하여 백엔드 `apiSuccess`/`apiError`, 프론트 `apiFetch`, 통합·E2E 테스트 어설션, `packages/shared/types/errors.ts`의 `ApiSuccessResponse`/`ApiErrorResponse` 모두 `ok` 필드로 통일됨. 본 항목은 사후 정합화이며 의미적 차이는 없다.
+> 영향: 본 문서 본문의 envelope 예시를 참고할 때 v2를 권위로 본다. 코드/테스트 변경 없음.
+> 컨펌: 2026-05-10 사용자
+
+**성공 응답:**
+```json
+{
+  "ok": true,
+  "data": { ... }
+}
+```
+
+**오류 응답:**
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "사용자에게 보여줄 메시지"
+  }
+}
+```
+
+`code`는 `packages/shared/types/errors.ts`의 `ErrorCode` 유니온 값. UI는 `code`로 분기하고 `message`는 표시용. 본문 v1의 `success`/`error: null` 필드는 사용하지 않는다.
+
+---
+
+## 사용자/파트너 라우트 시그니처.v2 — 2026-05-10
+> 기반: 본문 §사용자 / §AI 파트너 (v1)
+> 사유: 구현 단계에서 라우트 메서드/경로가 다음과 같이 결정됨. 동작 변경 없음, 라우팅 경로/메서드 표기만 코드와 동기화.
+> 영향: 프론트 api 클라이언트는 v2 시그니처를 사용한다. 본문 v1의 시그니처는 더 이상 호출하지 않는다.
+> 컨펌: 2026-05-10 사용자
+
+| 본문 v1 | 코드 v2 (현 권위) | 비고 |
+|---|---|---|
+| `PATCH /users/me/basic-info` | `POST /users/me/basic-info` | 최초 생성 시점 1회성 호출이라 PATCH 대신 POST. 추가로 `PATCH /users/me`가 일반 프로필 patch 용도로 별도 존재. |
+| `POST /partners/:partnerId/select` | `PUT /partners/select` | 단일 사용자에게 단일 파트너만 선택 가능하므로 idempotent PUT + body의 `partnerId`로 표현. |
+| `PATCH /partners/me/speech-tone` | `PATCH /partners/speech-tone` | `/me` 세그먼트는 인증 토큰의 sub로 식별되므로 경로에서 생략. |
+
+---
+
+## 라우팅 안전망 추가.v1 — 2026-05-10
+> 기반: 본문 전체 (v1) — 미정의 라우트 동작 미명시
+> 사유: SSR catch-all `/*`이 미구현 `/api/v1/*` 경로를 HTML 200으로 폴스루해 클라이언트 디버깅을 막던 결함을 수정.
+> 영향: 클라이언트는 미정의 `/api/v1/*` 호출에 대해 `{ ok: false, error: { code: "NOT_FOUND" } }` 와 404 상태를 받는다.
+> 컨펌: 2026-05-10 사용자
+
+`/api/v1/*` 경로 중 본 문서에 정의되지 않은 라우트는 다음을 반환한다.
+
+```json
+HTTP 404
+{
+  "ok": false,
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "No route: <METHOD> <path>"
+  }
+}
+```
+
+---
+
+## 인증 보호 라우트의 토큰 누락 응답.v1 — 2026-05-10
+> 기반: 본문 §인증 (v1) — 토큰 누락/만료 시 응답 코드 명시 부재
+> 사유: 모든 보호 라우트는 진입 시 `verifyAuth` 미들웨어를 통과하며, 결과는 `apiError(code, message, 401)`로 일관 처리.
+> 영향: 클라이언트는 401을 받으면 `code` 값을 보고 `AUTH_MISSING` (헤더 없음) / `AUTH_INVALID` (서명·페이로드 손상) / `AUTH_EXPIRED` (만료)를 구분해 분기한다.
+> 컨펌: 2026-05-10 사용자
+
+| 상황 | code | status |
+|---|---|---|
+| Authorization 헤더 없음 / Bearer 접두사 아님 | `AUTH_MISSING` | 401 |
+| 토큰 형식 손상 / 서명 불일치 / payload 파싱 실패 | `AUTH_INVALID` | 401 |
+| 토큰 만료 | `AUTH_EXPIRED` | 401 |
+
+---
+
+## 코드에 있으나 본문 v1에 없는 엔드포인트.v1 — 2026-05-10
+> 기반: 본문 §인증·§사용자·§운세·§알림 (v1)
+> 사유: 구현 단계에서 클라이언트 UX·세션 관리상 필요해 추가됨. 본 항목은 추가 사실의 사후 기록.
+> 영향: 본문 v1의 도메인별 엔드포인트 목록이 권위가 아니다. 본 v1 항목과 합쳐 읽는다.
+> 컨펌: 2026-05-10 사용자
+
+| 메서드 | 경로 | 용도 |
+|---|---|---|
+| POST | `/auth/logout` | 현재 refresh token row 삭제 후 로그아웃. body 없음. |
+| PATCH | `/users/me` | 일반 프로필 patch (basic-info 외 항목). |
+| GET | `/fortune/yearly` | `/fortune/monthly`과 동일 패턴, 연 단위. |
+| GET | `/notifications/unread-count` | 미읽음 알림 수만 반환 (`{ count: number }`). 뱃지 표시용. |
+| PATCH | `/notifications/:id/read` | 알림 1건만 읽음 처리. 본문 v1의 일괄 처리와 별개. |

@@ -48,9 +48,9 @@ export async function createJournal(userId: string, input: CreateJournalInput): 
     aiReferenceEnabled: input.aiReferenceEnabled,
   });
 
-  // Background: extract keywords from content and update tree
-  // Fire-and-forget — does not block response
-  if (input.content.trim()) {
+  // Background: extract keywords from content and update tree.
+  // Fire-and-forget; skip in test mode (would outlive the test's in-memory DB).
+  if (input.content.trim() && process.env.NODE_ENV !== "test") {
     updateKeywordTreeBackground(userId, input.content).catch((err) =>
       console.error("[journal-service] keyword tree update failed", (err as Error).message)
     );
@@ -102,6 +102,31 @@ export function getJournalById(id: string, userId: string): Journal {
     throw Object.assign(new Error("Not authorized"), { code: "AUTH_INVALID", status: 403 });
   }
   return journal;
+}
+
+/**
+ * Returns the keyword and matching journals for a tree node.
+ * Used by GET /journals/tree/nodes/:nodeId — clicking a keyword in the tree view
+ * surfaces the journals that contributed to it.
+ */
+export function getJournalsForTreeNode(
+  nodeId: string,
+  userId: string
+): {
+  nodeKeyword: string;
+  journals: Array<{ id: string; contentPreview: string; createdAt: string }>;
+} {
+  const node = journalRepo.findTreeNodeById(nodeId);
+  if (!node) {
+    throw Object.assign(new Error("Tree node not found"), { code: "NOT_FOUND", status: 404 });
+  }
+  if (node.userId !== userId) {
+    throw Object.assign(new Error("Not authorized"), { code: "AUTH_INVALID", status: 403 });
+  }
+  return {
+    nodeKeyword: node.keyword,
+    journals: journalRepo.listJournalsByKeyword(userId, node.keyword),
+  };
 }
 
 /**

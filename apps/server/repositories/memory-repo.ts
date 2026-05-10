@@ -86,6 +86,12 @@ export function deleteById(id: string): void {
   getDb().run("DELETE FROM UserMemory WHERE id = ?", [id]);
 }
 
+/** Deletes every memory record owned by the user. Returns the number of rows deleted. */
+export function deleteAllByUser(userId: string): number {
+  const result = getDb().run("DELETE FROM UserMemory WHERE userId = ?", [userId]);
+  return result.changes;
+}
+
 /** Updates userConfirmed flag (user explicitly confirms a memory). */
 export function confirmMemory(id: string): void {
   getDb().run("UPDATE UserMemory SET userConfirmed = 1 WHERE id = ?", [id]);

@@ -58,8 +58,8 @@ async function confirm() {
   if (!selected.value || !authStore.accessToken) return;
   isLoading.value = true;
   try {
-    await apiFetch("/partners/me/speech-tone", {
-      method: "PUT",
+    await apiFetch("/partners/speech-tone", {
+      method: "PATCH",
       body: JSON.stringify({ speechTone: selected.value, userInitiated: true }),
       token: authStore.accessToken,
     });

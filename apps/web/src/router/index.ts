@@ -1,200 +1,121 @@
 // apps/web/src/router/index.ts — Vue Router definition (P001~P034)
 import { type RouteRecordRaw, createRouter, createWebHistory } from "vue-router";
 
+import BasicInfoPage from "../pages/onboarding/BasicInfoPage.vue";
+import FirstFortunePage from "../pages/onboarding/FirstFortunePage.vue";
+import GreetingPage from "../pages/onboarding/GreetingPage.vue";
+import GuidePage from "../pages/onboarding/GuidePage.vue";
+import IntimacyPage from "../pages/onboarding/IntimacyPage.vue";
+import MirrorInitPage from "../pages/onboarding/MirrorInitPage.vue";
+import PartnerSelectPage from "../pages/onboarding/PartnerSelectPage.vue";
+import RegisterPage from "../pages/onboarding/RegisterPage.vue";
+import ScrollIntroPage from "../pages/onboarding/ScrollIntroPage.vue";
+import SplashPage from "../pages/onboarding/SplashPage.vue";
+
+import HomePage from "../pages/HomePage.vue";
+
+import DailyFortunePage from "../pages/fortune/DailyFortunePage.vue";
+import FortuneListPage from "../pages/fortune/FortuneListPage.vue";
+import MonthlyFortunePage from "../pages/fortune/MonthlyFortunePage.vue";
+import YearlyFortunePage from "../pages/fortune/YearlyFortunePage.vue";
+
+import FortuneChatPage from "../pages/soulmate/FortuneChatPage.vue";
+import SafetyPage from "../pages/soulmate/SafetyPage.vue";
+import SoulmatePage from "../pages/soulmate/SoulmatePage.vue";
+
+import JournalDetailPage from "../pages/journal/JournalDetailPage.vue";
+import JournalEditorPage from "../pages/journal/JournalEditorPage.vue";
+import JournalListPage from "../pages/journal/JournalListPage.vue";
+import JournalTreePage from "../pages/journal/JournalTreePage.vue";
+import ToolEditorPage from "../pages/journal/ToolEditorPage.vue";
+
+import MirrorEditPage from "../pages/mirror/MirrorEditPage.vue";
+import MirrorViewPage from "../pages/mirror/MirrorViewPage.vue";
+
+import ChaptersPage from "../pages/scroll/ChaptersPage.vue";
+import PageDetailPage from "../pages/scroll/PageDetailPage.vue";
+import ReflectionPage from "../pages/scroll/ReflectionPage.vue";
+import ScrollMainPage from "../pages/scroll/ScrollMainPage.vue";
+
+import AccessibilityPage from "../pages/settings/AccessibilityPage.vue";
+import BasicInfoEditPage from "../pages/settings/BasicInfoEditPage.vue";
+import MemoryManagementPage from "../pages/settings/MemoryManagementPage.vue";
+import NotificationSettingsPage from "../pages/settings/NotificationSettingsPage.vue";
+import PartnerInfoPage from "../pages/settings/PartnerInfoPage.vue";
+import SettingsPage from "../pages/settings/SettingsPage.vue";
+
 export const routes: RouteRecordRaw[] = [
   // Root redirect
-  { path: "/", redirect: "/today" },
+  { path: "/", redirect: "/splash" },
 
   // ── Onboarding (P001~P009) ──────────────────────────────────────────────
-  {
-    path: "/splash",
-    component: () => import("../pages/onboarding/SplashPage.vue"),
-    // P001: app splash
-  },
-  {
-    path: "/onboarding/partner",
-    component: () => import("../pages/onboarding/PartnerSelectPage.vue"),
-    // P002: partner selection
-  },
-  {
-    path: "/onboarding/intimacy",
-    component: () => import("../pages/onboarding/IntimacyPage.vue"),
-    // P003: formal vs casual speech
-  },
-  {
-    path: "/onboarding/greeting",
-    component: () => import("../pages/onboarding/GreetingPage.vue"),
-    // P004: first greeting
-  },
-  {
-    path: "/onboarding/basic-info",
-    component: () => import("../pages/onboarding/BasicInfoPage.vue"),
-    // P005: name, birthdate, gender
-  },
-  {
-    path: "/onboarding/mirror-init",
-    component: () => import("../pages/onboarding/MirrorInitPage.vue"),
-    // P006: initial mirror tags
-  },
-  {
-    path: "/onboarding/first-fortune",
-    component: () => import("../pages/onboarding/FirstFortunePage.vue"),
-    // P007: first fortune reveal
-  },
-  {
-    path: "/onboarding/scroll-intro",
-    component: () => import("../pages/onboarding/ScrollIntroPage.vue"),
-    // P008: scroll intro
-  },
-  {
-    path: "/onboarding/guide",
-    component: () => import("../pages/onboarding/GuidePage.vue"),
-    // P009: guide + notification permission
-  },
+  { path: "/splash", component: SplashPage, meta: { public: true } },
+  { path: "/onboarding/register", component: RegisterPage, meta: { public: true } },
+  { path: "/onboarding/partner", component: PartnerSelectPage },
+  { path: "/onboarding/intimacy", component: IntimacyPage },
+  { path: "/onboarding/greeting", component: GreetingPage },
+  { path: "/onboarding/basic-info", component: BasicInfoPage },
+  { path: "/onboarding/mirror-init", component: MirrorInitPage },
+  { path: "/onboarding/first-fortune", component: FirstFortunePage },
+  { path: "/onboarding/scroll-intro", component: ScrollIntroPage },
+  { path: "/onboarding/guide", component: GuidePage },
 
   // ── Home (P010) ─────────────────────────────────────────────────────────
-  {
-    path: "/today",
-    component: () => import("../pages/HomePage.vue"),
-    // P010: main home — today's fortune headline + partner greeting
-  },
+  { path: "/today", component: HomePage },
 
-  // ── Fortune (P011~P014) ─────────────────────────────────────────────────
+  // ── Fortune (P011~P014): FortuneListPage wraps sub-pages via RouterView ──
   {
     path: "/fortune",
-    component: () => import("../pages/fortune/FortuneListPage.vue"),
-    // P011: fortune list (daily/monthly/yearly tabs)
-  },
-  {
-    path: "/fortune/daily",
-    component: () => import("../pages/fortune/DailyFortunePage.vue"),
-    // P012: daily fortune reveal
-  },
-  {
-    path: "/fortune/monthly",
-    component: () => import("../pages/fortune/MonthlyFortunePage.vue"),
-    // P013: monthly fortune
-  },
-  {
-    path: "/fortune/yearly",
-    component: () => import("../pages/fortune/YearlyFortunePage.vue"),
-    // P014: yearly fortune
+    component: FortuneListPage,
+    children: [
+      // Default child: redirect to daily (absolute path required in Vue Router 4 nested routes)
+      { path: "", redirect: "/fortune/daily" },
+      { path: "daily", component: DailyFortunePage },
+      { path: "monthly", component: MonthlyFortunePage },
+      { path: "yearly", component: YearlyFortunePage },
+    ],
   },
 
   // ── Soulmate (P015~P017) ────────────────────────────────────────────────
-  {
-    path: "/soulmate",
-    component: () => import("../pages/soulmate/SoulmatePage.vue"),
-    // P015: partner chat
-  },
-  {
-    path: "/soulmate/fortune-chat",
-    component: () => import("../pages/soulmate/FortuneChatPage.vue"),
-    // P016: fortune-based conversation
-  },
-  {
-    path: "/soulmate/safety",
-    component: () => import("../pages/soulmate/SafetyPage.vue"),
-    // P017: safety intercept — 1393 hotline
-  },
+  { path: "/soulmate", component: SoulmatePage },
+  { path: "/soulmate/fortune-chat", component: FortuneChatPage },
+  { path: "/soulmate/safety", component: SafetyPage },
 
   // ── Journal (P018~P022) ─────────────────────────────────────────────────
-  {
-    path: "/journal",
-    component: () => import("../pages/journal/JournalListPage.vue"),
-    // P018: journal list
-  },
-  {
-    path: "/journal/new",
-    component: () => import("../pages/journal/JournalEditorPage.vue"),
-    // P019: new journal entry editor
-  },
-  {
-    path: "/journal/:id",
-    component: () => import("../pages/journal/JournalDetailPage.vue"),
-    // P020: journal detail
-  },
-  {
-    path: "/journal/tree",
-    component: () => import("../pages/journal/JournalTreePage.vue"),
-    // P021: keyword tree
-  },
-  {
-    path: "/journal/tool/:toolType",
-    component: () => import("../pages/journal/ToolEditorPage.vue"),
-    // P022: tool-specific editor (letter, self_compassion, value_clarification)
-  },
+  { path: "/journal", component: JournalListPage },
+  // /journal/new must be before /journal/:id to avoid param collision
+  { path: "/journal/new", component: JournalEditorPage },
+  { path: "/journal/tree", component: JournalTreePage },
+  { path: "/journal/tool/:toolType", component: ToolEditorPage },
+  { path: "/journal/:id", component: JournalDetailPage },
 
   // ── Mirror (P023~P024) ──────────────────────────────────────────────────
-  {
-    path: "/mirror",
-    component: () => import("../pages/mirror/MirrorViewPage.vue"),
-    // P023: mirror view — 5 areas
-  },
-  {
-    path: "/mirror/edit",
-    component: () => import("../pages/mirror/MirrorEditPage.vue"),
-    // P024: mirror edit — add/remove tags per area
-  },
+  { path: "/mirror", component: MirrorViewPage },
+  { path: "/mirror/edit", component: MirrorEditPage },
 
   // ── Scroll (P025~P028) ──────────────────────────────────────────────────
-  {
-    path: "/scroll",
-    component: () => import("../pages/scroll/ScrollMainPage.vue"),
-    // P025: scroll main — time flows top→bottom
-  },
-  {
-    path: "/scroll/chapters",
-    component: () => import("../pages/scroll/ChaptersPage.vue"),
-    // P026: chapter list
-  },
-  {
-    path: "/scroll/:chapterId/:pageId",
-    component: () => import("../pages/scroll/PageDetailPage.vue"),
-    // P027: scroll page detail
-  },
-  {
-    path: "/scroll/reflection",
-    component: () => import("../pages/scroll/ReflectionPage.vue"),
-    // P028: 3-branch reflection (maintain/change/ambiguous)
-  },
+  { path: "/scroll", component: ScrollMainPage },
+  // /scroll/chapters and /scroll/reflection must be before /:chapterId/:pageId
+  { path: "/scroll/chapters", component: ChaptersPage },
+  { path: "/scroll/reflection", component: ReflectionPage },
+  { path: "/scroll/:chapterId/:pageId", component: PageDetailPage },
 
   // ── Settings (P029~P034) ────────────────────────────────────────────────
-  {
-    path: "/settings",
-    component: () => import("../pages/settings/SettingsPage.vue"),
-    // P029: settings main
-  },
-  {
-    path: "/settings/notifications",
-    component: () => import("../pages/settings/NotificationSettingsPage.vue"),
-    // P030: notification settings
-  },
-  {
-    path: "/settings/basic-info",
-    component: () => import("../pages/settings/BasicInfoEditPage.vue"),
-    // P031: basic info edit
-  },
-  {
-    path: "/settings/partner",
-    component: () => import("../pages/settings/PartnerInfoPage.vue"),
-    // P032: partner info + speech tone
-  },
-  {
-    path: "/settings/memory",
-    component: () => import("../pages/settings/MemoryManagementPage.vue"),
-    // P033: AI memory management
-  },
-  {
-    path: "/settings/accessibility",
-    component: () => import("../pages/settings/AccessibilityPage.vue"),
-    // P034: accessibility settings
-  },
+  { path: "/settings", component: SettingsPage },
+  { path: "/settings/notifications", component: NotificationSettingsPage },
+  { path: "/settings/basic-info", component: BasicInfoEditPage },
+  { path: "/settings/partner", component: PartnerInfoPage },
+  { path: "/settings/memory", component: MemoryManagementPage },
+  { path: "/settings/accessibility", component: AccessibilityPage },
 ];
 
 export const router = createRouter({
   history: createWebHistory(),
   routes,
 });
+
+// NOTE: The actual auth guard is in apps/web/src/client.ts (beforeEach hook)
+// because client.ts creates a new router instance from the shared routes array.
+// Changes to auth guard logic should be made in client.ts.
 
 export default router;

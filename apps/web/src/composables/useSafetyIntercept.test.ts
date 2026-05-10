@@ -1,6 +1,6 @@
 /**
  * useSafetyIntercept — crisis signal gating
- * data-flow.md §2 alt block: on safetyTriggered=true, navigate to P017 and return true
+ * data-flow.md §2 alt block: on safetyConcern=true, navigate to P017 and return true
  * CRITICAL: no side-effects (mirror/scroll) when crisis detected
  */
 import { beforeEach, describe, expect, mock, test } from "bun:test";
@@ -18,7 +18,7 @@ describe("useSafetyIntercept", () => {
     mockPush.mockClear();
   });
 
-  test("returns false and does not navigate when safetyTriggered is falsy", () => {
+  test("returns false and does not navigate when safetyConcern is falsy", () => {
     const { check, intercepted } = useSafetyIntercept();
     const result = check({ message: { content: "Hello" } });
     expect(result).toBe(false);
@@ -26,11 +26,11 @@ describe("useSafetyIntercept", () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  test("returns true and navigates to P017 when safetyTriggered is true", () => {
+  test("returns true and navigates to P017 when safetyConcern is true", () => {
     const { check, intercepted } = useSafetyIntercept();
     const result = check({
       message: { content: "힘들어요" },
-      safetyTriggered: true,
+      safetyConcern: true,
     });
     expect(result).toBe(true);
     expect(intercepted.value).toBe(true);
@@ -39,7 +39,7 @@ describe("useSafetyIntercept", () => {
 
   test("reset clears intercepted flag", () => {
     const { check, intercepted, reset } = useSafetyIntercept();
-    check({ message: { content: "" }, safetyTriggered: true });
+    check({ message: { content: "" }, safetyConcern: true });
     expect(intercepted.value).toBe(true);
     reset();
     expect(intercepted.value).toBe(false);
@@ -54,7 +54,7 @@ describe("useSafetyIntercept", () => {
 
     const response = {
       message: { content: "도움이 필요해요" },
-      safetyTriggered: true,
+      safetyConcern: true,
       mirrorSuggestion: { area: "nowadays", content: "위기" },
       scrollSuggestion: { trigger: true },
     };

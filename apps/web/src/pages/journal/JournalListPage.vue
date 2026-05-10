@@ -7,7 +7,7 @@
         <RouterLink to="/journal/tree" class="journal-list-page__tree-link">
           卷 {{ ko.journal.tree }}
         </RouterLink>
-        <RouterLink to="/journal/editor" class="journal-list-page__write-btn">
+        <RouterLink to="/journal/new" class="journal-list-page__write-btn">
           {{ ko.journal.write }}
         </RouterLink>
       </div>

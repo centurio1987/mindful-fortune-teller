@@ -11,6 +11,14 @@ export async function handleGetPartners(_req: BunRequest): Promise<Response> {
   return apiSuccess({ partners });
 }
 
+export async function handleGetCurrentPartner(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const relation = partnerService.getUserRelation(userId);
+  if (!relation) return apiError("PARTNER_NOT_FOUND", "파트너를 선택하지 않았어요", 404);
+  const partner = partnerService.getPartnerById(relation.partnerId);
+  return apiSuccess({ partner, relation: { intimacyScore: relation.intimacyScore } });
+}
+
 export async function handleSelectPartner(req: BunRequest): Promise<Response> {
   const { userId } = await verifyAuth(req);
   let body: unknown;

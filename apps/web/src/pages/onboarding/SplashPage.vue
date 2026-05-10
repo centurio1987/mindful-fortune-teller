@@ -15,15 +15,22 @@ import { useRouter } from "vue-router";
 import { useAuth } from "../../composables/useAuth";
 
 const router = useRouter();
-const { isLoggedIn } = useAuth();
+const { isLoggedIn, refreshAccessToken } = useAuth();
 
 onMounted(async () => {
   // Brief delay for splash effect (design-concept §5: intentional 0.6-1.2s delay)
   await new Promise((r) => setTimeout(r, 800));
+
+  // 저장된 refresh token으로 세션 복원 시도
+  if (!isLoggedIn.value) {
+    await refreshAccessToken();
+  }
+
   if (isLoggedIn.value) {
     await router.push("/today");
   } else {
-    await router.push("/onboarding/partner-select");
+    // S-FC.1: new users go to register/login page first
+    await router.push("/onboarding/register");
   }
 });
 </script>

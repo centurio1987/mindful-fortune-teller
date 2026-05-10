@@ -1,0 +1,2 @@
+[test]
+preload = ["./apps/server/__integration__/helpers/test-preload.ts"]

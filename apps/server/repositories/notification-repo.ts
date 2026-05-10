@@ -107,3 +107,84 @@ export function unreadCount(userId: string): number {
     .get(userId);
   return row?.count ?? 0;
 }
+
+// ── NotificationSettings ────────────────────────────────────────────────────
+
+export interface NotificationSettings {
+  scrollNotification: boolean;
+  monthlyFortuneNotification: boolean;
+  yearlyFortuneNotification: boolean;
+  journalReminderEnabled: boolean;
+  journalReminderTimes: string[];
+}
+
+interface SettingsRow {
+  scrollNotification: number;
+  monthlyFortuneNotification: number;
+  yearlyFortuneNotification: number;
+  journalReminderEnabled: number;
+  journalReminderTimes: string;
+}
+
+const DEFAULT_SETTINGS: NotificationSettings = {
+  scrollNotification: true,
+  monthlyFortuneNotification: true,
+  yearlyFortuneNotification: true,
+  journalReminderEnabled: false,
+  journalReminderTimes: [],
+};
+
+function rowToSettings(row: SettingsRow): NotificationSettings {
+  let times: string[] = [];
+  try {
+    const parsed = JSON.parse(row.journalReminderTimes);
+    if (Array.isArray(parsed)) times = parsed.filter((t): t is string => typeof t === "string");
+  } catch {
+    times = [];
+  }
+  return {
+    scrollNotification: row.scrollNotification === 1,
+    monthlyFortuneNotification: row.monthlyFortuneNotification === 1,
+    yearlyFortuneNotification: row.yearlyFortuneNotification === 1,
+    journalReminderEnabled: row.journalReminderEnabled === 1,
+    journalReminderTimes: times,
+  };
+}
+
+/** Returns the user's notification settings, falling back to defaults if no row exists. */
+export function getSettings(userId: string): NotificationSettings {
+  const row = getDb()
+    .query<SettingsRow, [string]>(
+      `SELECT scrollNotification, monthlyFortuneNotification, yearlyFortuneNotification,
+              journalReminderEnabled, journalReminderTimes
+       FROM NotificationSettings WHERE userId = ?`
+    )
+    .get(userId);
+  return row ? rowToSettings(row) : DEFAULT_SETTINGS;
+}
+
+/** Upserts the user's notification settings and returns the persisted row. */
+export function upsertSettings(userId: string, input: NotificationSettings): NotificationSettings {
+  getDb().run(
+    `INSERT INTO NotificationSettings
+       (userId, scrollNotification, monthlyFortuneNotification, yearlyFortuneNotification,
+        journalReminderEnabled, journalReminderTimes, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+     ON CONFLICT(userId) DO UPDATE SET
+       scrollNotification = excluded.scrollNotification,
+       monthlyFortuneNotification = excluded.monthlyFortuneNotification,
+       yearlyFortuneNotification = excluded.yearlyFortuneNotification,
+       journalReminderEnabled = excluded.journalReminderEnabled,
+       journalReminderTimes = excluded.journalReminderTimes,
+       updatedAt = datetime('now')`,
+    [
+      userId,
+      input.scrollNotification ? 1 : 0,
+      input.monthlyFortuneNotification ? 1 : 0,
+      input.yearlyFortuneNotification ? 1 : 0,
+      input.journalReminderEnabled ? 1 : 0,
+      JSON.stringify(input.journalReminderTimes),
+    ]
+  );
+  return input;
+}

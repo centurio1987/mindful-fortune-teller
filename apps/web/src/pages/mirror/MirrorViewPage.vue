@@ -26,12 +26,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import { useMirror } from "../../composables/useMirror";
 
 type MirrorArea = "important_people" | "life_scene" | "compass" | "nowadays";
 
 const areas: MirrorArea[] = ["important_people", "life_scene", "compass", "nowadays"];
 
+const router = useRouter();
 const { mirror, isLoading, loadMirror } = useMirror();
 
 const tagsByArea = computed(() => {
@@ -48,7 +50,8 @@ const tagsByArea = computed(() => {
 onMounted(() => loadMirror());
 
 function openEdit(_area: MirrorArea) {
-  // Navigate to edit page — area selection handled there
+  // Navigate to mirror edit page — area selection handled there (S-JM-7)
+  void router.push("/mirror/edit");
 }
 </script>
 
@@ -85,12 +88,13 @@ function openEdit(_area: MirrorArea) {
   display: block;
   text-align: center;
   padding: var(--spacing-3) var(--spacing-6);
-  border: 1px solid rgba(232, 199, 126, 0.2);
+  border: 1px solid rgba(232, 199, 126, 0.3);
   border-radius: var(--radius-full);
   font-family: var(--font-family-display);
   font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
+  color: var(--color-accent-gold);
   text-decoration: none;
+  letter-spacing: 0.05em;
   margin-top: var(--spacing-4);
 }
 </style>

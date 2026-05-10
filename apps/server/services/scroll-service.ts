@@ -189,3 +189,78 @@ export function recordPageReaction(
 
   scrollRepo.recordPageReaction(pageId, reaction, feedback, emotion);
 }
+
+/**
+ * Returns the user's chapters with main/sub hierarchy and pageCount per chapter.
+ * Sub-chapters are nested under their parent main chapter.
+ */
+export function listChapters(
+  userId: string,
+  type?: ScrollChapter["chapterType"]
+): {
+  chapters: Array<
+    ScrollChapter & {
+      pageCount: number;
+      subChapters?: Array<ScrollChapter & { pageCount: number }>;
+    }
+  >;
+} {
+  const flat = scrollRepo.listChaptersByUser(userId, type);
+
+  // If filtering by a specific type, return flat list — caller knows what it asked for.
+  if (type) return { chapters: flat };
+
+  const subsByParent = new Map<string, Array<ScrollChapter & { pageCount: number }>>();
+  for (const c of flat) {
+    if (c.parentChapterId) {
+      const list = subsByParent.get(c.parentChapterId) ?? [];
+      list.push(c);
+      subsByParent.set(c.parentChapterId, list);
+    }
+  }
+
+  const chapters = flat
+    .filter((c) => !c.parentChapterId)
+    .map((c) => ({ ...c, subChapters: subsByParent.get(c.id) }));
+
+  return { chapters };
+}
+
+/** Returns a single page; verifies ownership and marks readAt. */
+export function getPage(pageId: string, userId: string): ScrollPage {
+  const page = scrollRepo.findPageById(pageId);
+  if (!page) {
+    throw Object.assign(new Error("Page not found"), {
+      code: "SCROLL_PAGE_NOT_FOUND",
+      status: 404,
+    });
+  }
+  const chapter = scrollRepo.findChapterById(page.chapterId);
+  if (!chapter) {
+    throw Object.assign(new Error("Chapter not found"), {
+      code: "SCROLL_CHAPTER_NOT_FOUND",
+      status: 404,
+    });
+  }
+  const scroll = scrollRepo.findScrollById(chapter.scrollId);
+  if (!scroll || scroll.userId !== userId) {
+    throw Object.assign(new Error("Not authorized"), { code: "AUTH_INVALID", status: 403 });
+  }
+
+  scrollRepo.markPageRead(pageId);
+  return scrollRepo.findPageById(pageId) ?? page;
+}
+
+/** Lists pages for the user with cursor pagination + filters (S-SD-5 voluntary browsing). */
+export function listPages(
+  userId: string,
+  opts: {
+    sort?: "latest" | "theme";
+    theme?: string;
+    keyword?: string;
+    cursor?: string;
+    limit?: number;
+  }
+) {
+  return scrollRepo.listPagesByUser(userId, opts);
+}

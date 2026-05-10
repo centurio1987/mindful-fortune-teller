@@ -125,7 +125,7 @@ watch(mirrorSuggestion, (suggestion) => {
   text-align: right;
 }
 
-.soulmate-page__message--assistant {
+.soulmate-page__message--ai {
   align-self: flex-start;
 }
 
@@ -141,7 +141,7 @@ watch(mirrorSuggestion, (suggestion) => {
   color: var(--color-text-muted);
 }
 
-.soulmate-page__message--assistant .soulmate-page__bubble {
+.soulmate-page__message--ai .soulmate-page__bubble {
   font-size: var(--font-size-base);
   color: var(--color-text-primary);
 }

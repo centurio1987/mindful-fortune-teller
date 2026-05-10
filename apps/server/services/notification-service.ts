@@ -52,3 +52,16 @@ export function markRead(notificationId: string, userId: string): void {
 export function getUnreadCount(userId: string): number {
   return notificationRepo.unreadCount(userId);
 }
+
+/** Returns the user's notification preferences (with defaults if never set). */
+export function getNotificationSettings(userId: string): notificationRepo.NotificationSettings {
+  return notificationRepo.getSettings(userId);
+}
+
+/** Upserts the user's notification preferences. */
+export function updateNotificationSettings(
+  userId: string,
+  input: notificationRepo.NotificationSettings
+): notificationRepo.NotificationSettings {
+  return notificationRepo.upsertSettings(userId, input);
+}

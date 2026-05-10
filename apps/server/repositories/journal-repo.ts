@@ -265,6 +265,47 @@ export function upsertTreeEdge(fromNodeId: string, toNodeId: string): void {
   }
 }
 
+/** Finds a tree node by its ID. Returns null if not found. */
+export function findTreeNodeById(nodeId: string): JournalTreeNode | null {
+  const row = getDb()
+    .query<TreeNodeRow, [string]>("SELECT * FROM JournalTreeNode WHERE id = ?")
+    .get(nodeId);
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.userId,
+    keyword: row.keyword,
+    frequency: row.frequency,
+    recencyWeight: row.recencyWeight,
+    lastSeenAt: row.lastSeenAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+/**
+ * Returns journals owned by `userId` whose content contains the keyword,
+ * newest first, with content truncated to a 150-char preview.
+ */
+export function listJournalsByKeyword(
+  userId: string,
+  keyword: string,
+  limit = 20
+): Array<{ id: string; contentPreview: string; createdAt: string }> {
+  const like = `%${keyword.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  return getDb()
+    .query<{ id: string; content: string; createdAt: string }, [string, string, number]>(
+      `SELECT id, content, createdAt FROM Journal
+       WHERE userId = ? AND content LIKE ? ESCAPE '\\'
+       ORDER BY createdAt DESC LIMIT ?`
+    )
+    .all(userId, like, limit)
+    .map((r) => ({
+      id: r.id,
+      contentPreview: r.content.length > 150 ? `${r.content.slice(0, 150)}…` : r.content,
+      createdAt: r.createdAt,
+    }));
+}
+
 /** Returns keyword tree nodes and edges for a user. */
 export function getTree(userId: string): { nodes: JournalTreeNode[]; edges: JournalTreeEdge[] } {
   const db = getDb();

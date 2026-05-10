@@ -37,7 +37,7 @@ const partnerId = computed(() => partnerStore.selectedPartner?.nameEn?.toLowerCa
 const partnerName = computed(() => partnerStore.selectedPartner?.name ?? "");
 
 // Greeting response choices (S-FC.3: text options)
-const choices = ["반갑게요", "잘 부탁해요", "기대돼요"];
+const choices = ["반가워요", "잘 부탁해요", "기대돼요"];
 
 function respond(_choice: string) {
   // User response noted — advance

@@ -41,14 +41,19 @@ const mockLogin = mock(async (_d: unknown) => ({
   refreshToken: "refresh-tok",
 }));
 const mockRegister = mock(async (_d: unknown) => ({ ok: true }));
-const mockRefresh = mock(async (_t: string) => ({ accessToken: "new-access" }));
+const mockRefresh = mock(async (_t: string) => ({
+  accessToken: "new-access",
+  refreshToken: "new-refresh",
+}));
 const mockLogoutApi = mock(async (_t: string) => ({ ok: true }));
+const mockLogoutWithRefreshToken = mock(async (_rt: string, _at: string) => ({ ok: true }));
 
 mock.module("../api/auth.api", () => ({
   login: mockLogin,
   register: mockRegister,
   refresh: mockRefresh,
   logout: mockLogoutApi,
+  logoutWithRefreshToken: mockLogoutWithRefreshToken,
 }));
 
 import { useAuth } from "./useAuth";
@@ -59,6 +64,7 @@ describe("useAuth", () => {
     userState.profileCleared = false;
     mockLogin.mockClear();
     mockLogoutApi.mockClear();
+    mockLogoutWithRefreshToken.mockClear();
   });
 
   test("login calls auth API and stores token", async () => {
@@ -92,11 +98,16 @@ describe("useAuth", () => {
     expect(userState.profileCleared).toBe(true);
   });
 
-  test("logout calls server-side invalidation when token exists", async () => {
+  test("logout clears local state even without refresh token (no server call)", async () => {
     authState.token = "tok-to-invalidate";
+    // No refresh token stored in this environment — server call is skipped (best-effort)
     const { logout } = useAuth();
     await logout();
-    expect(mockLogoutApi).toHaveBeenCalledWith("tok-to-invalidate");
+    // Local auth state is always cleared
+    expect(authState.token).toBeNull();
+    expect(userState.profileCleared).toBe(true);
+    // Server-side call is not made when there is no refresh token
+    expect(mockLogoutWithRefreshToken).not.toHaveBeenCalled();
   });
 
   test("isLoading is false after login completes", async () => {

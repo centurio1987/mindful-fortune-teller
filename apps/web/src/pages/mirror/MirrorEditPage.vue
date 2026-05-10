@@ -2,7 +2,11 @@
   <!-- P024: Mirror edit — add/remove tags per area (S-JM-7) -->
   <!-- ADR: life_scene and compass have priority placement (S-JM-7 DoD) -->
   <div class="mirror-edit-page">
-    <AppHeader :title="ko.mirror.edit" />
+    <AppHeader :title="ko.mirror.edit">
+      <template #left>
+        <button type="button" class="mirror-edit-page__back" @click="router.back()">‹</button>
+      </template>
+    </AppHeader>
     <main class="mirror-edit-page__main">
       <!-- Priority areas first: life_scene, compass -->
       <div class="mirror-edit-page__section">
@@ -61,10 +65,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { useRouter } from "vue-router";
 import { apiFetch } from "../../api/client";
 import { useMirror } from "../../composables/useMirror";
 import ko from "../../copy/ko";
 import { useAuthStore } from "../../stores/auth";
+
+const router = useRouter();
 
 type MirrorArea = "important_people" | "life_scene" | "compass" | "nowadays";
 
@@ -141,6 +148,21 @@ async function removeTag(tagId: string) {
 </script>
 
 <style scoped>
+.mirror-edit-page__back {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+  padding: 0 var(--spacing-2);
+  line-height: 1;
+  transition: color var(--transition-fast);
+}
+
+.mirror-edit-page__back:hover {
+  color: var(--color-accent-gold);
+}
+
 .mirror-edit-page {
   min-height: 100vh;
   display: flex;

@@ -37,8 +37,9 @@ const router = useRouter();
 const route = useRoute();
 const { createJournal, getJournalPrompt } = useJournal();
 
+// Route param: /journal/tool/:toolType
 type ToolType = "letter" | "self_compassion" | "value_clarification";
-const toolType = (route.query.tool as ToolType) ?? "letter";
+const toolType = (route.params.toolType as ToolType) ?? "letter";
 
 const toolTitle = computed(() => ko.journal.toolTypes[toolType] ?? ko.journal.write);
 

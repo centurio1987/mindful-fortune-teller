@@ -46,16 +46,20 @@ export interface AppError {
   details?: unknown;
 }
 
-/** API 표준 응답 형식 (공통) */
+/**
+ * API 표준 응답 형식 (공통).
+ *
+ * 단일 소스: design/api-spec.md (# 개정 §1 v2 이후).
+ * conventions.md §5-1과 일치. 프론트(api/client.ts)·백(middleware/error.ts)·테스트
+ * 모두 `ok` 필드로 분기한다.
+ */
 export interface ApiSuccessResponse<T> {
-  success: true;
+  ok: true;
   data: T;
-  error: null;
 }
 
 export interface ApiErrorResponse {
-  success: false;
-  data: null;
+  ok: false;
   error: {
     code: ErrorCode;
     message: string;

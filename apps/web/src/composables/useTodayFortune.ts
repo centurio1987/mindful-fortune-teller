@@ -1,5 +1,6 @@
 // composables/useTodayFortune.ts — today fortune composable
 import { computed, ref } from "vue";
+import { ApiError } from "../api/client";
 import * as fortuneApi from "../api/fortune.api";
 import { useAuthStore } from "../stores/auth";
 import { useFortuneStore } from "../stores/fortune";
@@ -20,6 +21,8 @@ export function useTodayFortune() {
       const data = await fortuneApi.getTodayFortune(authStore.accessToken);
       fortuneStore.setTodayFortune(data);
     } catch (e) {
+      // FORTUNE_NOT_FOUND means basic info not set yet — show empty card, not an error
+      if (e instanceof ApiError && e.code === "FORTUNE_NOT_FOUND") return;
       error.value = e instanceof Error ? e.message : "운세를 불러오지 못했어요";
     } finally {
       isLoading.value = false;

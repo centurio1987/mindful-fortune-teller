@@ -29,16 +29,21 @@
         </button>
       </nav>
     </main>
+    <BottomNav />
   </div>
 </template>
 
 <script setup lang="ts">
+import { useRouter } from "vue-router";
 import { useAuth } from "../../composables/useAuth";
 
+const router = useRouter();
 const { logout } = useAuth();
 
 async function handleLogout() {
   await logout();
+  // Redirect to splash so user can log in again
+  await router.push("/splash");
 }
 </script>
 
@@ -48,10 +53,13 @@ async function handleLogout() {
   display: flex;
   flex-direction: column;
   background: var(--color-bg-base);
+  padding-bottom: 5rem; /* bottom nav height */
 }
 
 .settings-page__main {
   flex: 1;
+  width: 100%;
+  max-width: 100%;
   padding: var(--spacing-4) var(--spacing-6);
 }
 
@@ -59,6 +67,8 @@ async function handleLogout() {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
+  width: 100%;
+  min-width: 0;
 }
 
 .settings-page__item {
@@ -72,7 +82,13 @@ async function handleLogout() {
   text-decoration: none;
   transition: border-color var(--transition-base);
   cursor: pointer;
-  width: 100%;
+  /* Reset user-agent defaults for <button> rendered with this class.
+     Without this the native button keeps its own font/color and a
+     baseline that pushes the row past the nav's content box. */
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-width: 0;
 }
 
 .settings-page__item:hover {

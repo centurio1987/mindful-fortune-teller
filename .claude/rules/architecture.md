@@ -382,3 +382,42 @@ JWT_SECRET=
 DB_PATH=./data/mindful.db
 NODE_ENV=development
 ```
+
+---
+
+# 개정 (Revisions)
+
+## SSR 폴백 결정.v1 — 2026-05-10
+> 기반: 본문 §6 SSR 구조 (v1)
+> 사유: MVP 5일 일정 안에서 `bun-plugin-vue` + `vue/server-renderer.renderToString` 통합을 안정화할 시간이 없어, Phase 1에서 `apps/server/ssr-app.ts`를 "빈 셸 + 클라이언트 하이드레이션" 형태로 폴백 처리. 본 항목은 그 결정을 사후 ADR로 기록한다.
+> 영향: 첫 화면이 즉시 렌더되지 않고 클라이언트 번들(`/assets/client.js`)이 마운트된 후에야 콘텐츠가 그려진다. SEO·초기 로딩 지표는 SPA 수준으로 회귀.
+> 컨펌: 2026-05-10 사용자
+
+**현재 동작 (v1 폴백):**
+
+```
+브라우저 첫 요청 (GET /*)
+  → ssr-app.ts: buildShell() — 빈 <div id="app"></div> + window.__PINIA_STATE__ = {} 인라인
+  → 응답 (HTML 셸만)
+브라우저 수신 후
+  → client.ts: createSSRApp(App) + pinia.state 복원 + app.mount("#app")
+  → 클라이언트 렌더 → 정상 동작
+이후 내비게이션
+  → 본문 §6과 동일 (Vue Router + /api/v1/* fetch)
+```
+
+**본문 v1과의 차이:**
+
+| 항목 | 본문 v1 | 현재 v1 폴백 |
+|---|---|---|
+| 첫 화면 HTML | 풀 렌더된 마크업 | 빈 `<div id="app">` 셸 |
+| 초기 Pinia state | 서버에서 직렬화된 실제 상태 | 빈 객체 `{}` |
+| renderToString 호출 | 매 요청 | 호출 안 함 |
+| 사용자 체감 | 즉시 콘텐츠 | 짧은 흰 화면 → 마운트 후 콘텐츠 |
+
+**진짜 SSR로 복귀 조건:**
+- `bun-plugin-vue`로 SFC 서버 컴파일 안정화
+- 페이지 컴포넌트 트리 전체가 SSR-safe (window/document를 onMounted 안에서만 접근하는지 검증)
+- `window.__PINIA_STATE__` 직렬화 시 큰 객체(예: 운명의 서 페이지 본문)를 어디서 자르는지 정책 결정
+
+위 조건이 충족되면 본 v1 폴백을 v2로 갱신하여 진짜 SSR로 전환한다. 그 전까지는 ssr-app.ts의 ADR 코멘트와 본 항목이 권위.

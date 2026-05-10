@@ -25,6 +25,7 @@ import TarotCardFlip from "./components/TarotCardFlip.vue";
 import Toast from "./components/Toast.vue";
 import { ko } from "./copy/ko";
 import { routes } from "./router/index";
+import { useAuthStore } from "./stores/auth";
 
 declare global {
   interface Window {
@@ -69,6 +70,18 @@ app.component("Toast", Toast);
 app.config.globalProperties.ko = ko;
 
 app.use(pinia);
+
+// Global auth guard — unauthenticated users are redirected to /splash
+// /splash and /onboarding/* are public (no auth required)
+const PUBLIC_PATHS = ["/splash", "/onboarding"];
+router.beforeEach((to) => {
+  const authStore = useAuthStore();
+  const isPublic = PUBLIC_PATHS.some((p) => to.path === p || to.path.startsWith(`${p}/`));
+  if (!authStore.isLoggedIn && !isPublic) {
+    return "/splash";
+  }
+});
+
 app.use(router);
 
 router.isReady().then(() => {

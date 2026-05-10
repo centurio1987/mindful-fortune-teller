@@ -18,14 +18,26 @@ const mockCreateConversation = mock(async () => ({
 }));
 const mockGetMessages = mock(async () => ({ messages: [] }));
 const mockSendMessage = mock(async (_token: string, _convId: string, _content: string) => ({
-  message: {
+  userMessage: {
+    id: "msg-1",
+    conversationId: "conv-1",
+    role: "user",
+    content: "사용자",
+    isMemoryQuote: false,
+    quotedMemoryId: null,
+    sentAt: "2026-05-10T00:00:00Z",
+  },
+  aiMessage: {
     id: "msg-2",
     conversationId: "conv-1",
-    role: "assistant",
+    role: "ai",
     content: "안녕하세요",
-    createdAt: "2026-05-10T00:00:00Z",
+    isMemoryQuote: false,
+    quotedMemoryId: null,
+    sentAt: "2026-05-10T00:00:00Z",
   },
-  safetyTriggered: false,
+  conversationTypeUpdated: null,
+  safetyConcern: false,
   mirrorSuggestion: null,
   scrollSuggestion: null,
 }));
@@ -83,14 +95,26 @@ describe("useConversation", () => {
     convStore.$patch({ currentConversation: { id: "conv-1" } });
 
     mockSendMessage.mockResolvedValueOnce({
-      message: {
+      userMessage: {
+        id: "msg-1",
+        conversationId: "conv-1",
+        role: "user",
+        content: "사용자",
+        isMemoryQuote: false,
+        quotedMemoryId: null,
+        sentAt: "2026-05-10T00:00:00Z",
+      },
+      aiMessage: {
         id: "msg-2",
         conversationId: "conv-1",
-        role: "assistant",
+        role: "ai",
         content: "좋아요",
-        createdAt: "2026-05-10T00:00:00Z",
+        isMemoryQuote: false,
+        quotedMemoryId: null,
+        sentAt: "2026-05-10T00:00:00Z",
       },
-      safetyTriggered: false,
+      conversationTypeUpdated: null,
+      safetyConcern: false,
       mirrorSuggestion: { area: "nowadays", content: "행복" } as unknown as null,
       scrollSuggestion: null,
     });
@@ -106,14 +130,26 @@ describe("useConversation", () => {
     convStore.$patch({ currentConversation: { id: "conv-1" } });
 
     mockSendMessage.mockResolvedValueOnce({
-      message: {
+      userMessage: {
+        id: "msg-1",
+        conversationId: "conv-1",
+        role: "user",
+        content: "사용자",
+        isMemoryQuote: false,
+        quotedMemoryId: null,
+        sentAt: "2026-05-10T00:00:00Z",
+      },
+      aiMessage: {
         id: "msg-2",
         conversationId: "conv-1",
-        role: "assistant",
+        role: "ai",
         content: "힘들어요",
-        createdAt: "2026-05-10T00:00:00Z",
+        isMemoryQuote: false,
+        quotedMemoryId: null,
+        sentAt: "2026-05-10T00:00:00Z",
       },
-      safetyTriggered: true,
+      conversationTypeUpdated: null,
+      safetyConcern: true,
       mirrorSuggestion: { area: "nowadays", content: "위기" } as unknown as null,
       scrollSuggestion: { trigger: true } as unknown as null,
     });

@@ -170,3 +170,19 @@ export async function handleGetJournalTree(req: BunRequest): Promise<Response> {
   const tree = journalRepo.getTree(userId);
   return apiSuccess(tree);
 }
+
+/** GET /api/v1/journals/tree/nodes/:nodeId — journals related to a keyword node */
+export async function handleGetJournalsByTreeNode(
+  req: BunRequest<"/api/v1/journals/tree/nodes/:nodeId">
+): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const nodeId = req.params.nodeId;
+
+  try {
+    const result = journalService.getJournalsForTreeNode(nodeId, userId);
+    return apiSuccess(result);
+  } catch (err) {
+    const e = err as { code?: ErrorCode; status?: number; message?: string };
+    return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
+  }
+}

@@ -19,7 +19,7 @@ import ko from "../copy/ko";
 
 const tabs = [
   { to: "/today", icon: "☾", label: ko.nav.today },
-  { to: "/fortune", icon: "▭", label: ko.nav.fortune },
+  { to: "/fortune", icon: "◈", label: ko.nav.fortune },
   { to: "/soulmate", icon: "★", label: ko.nav.soulmate },
   { to: "/journal", icon: "卷", label: ko.nav.journal },
   { to: "/mirror", icon: "◎", label: ko.nav.mirror },

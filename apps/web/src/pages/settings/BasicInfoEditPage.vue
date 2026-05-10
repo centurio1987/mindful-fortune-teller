@@ -117,7 +117,7 @@ async function save() {
   error.value = null;
   try {
     await apiFetch("/users/me/basic-info", {
-      method: "PUT",
+      method: "POST",
       body: JSON.stringify({ ...form }),
       token: authStore.accessToken,
     });

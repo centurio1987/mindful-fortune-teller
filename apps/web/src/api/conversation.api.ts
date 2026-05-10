@@ -20,9 +20,17 @@ export async function getMessages(token: string, conversationId: string) {
 }
 
 export async function sendMessage(token: string, conversationId: string, content: string) {
-  // TODO: implement
-  return apiFetch<{ message: Message; mirrorSuggestion: unknown; scrollSuggestion: unknown }>(
-    `/conversations/${conversationId}/messages`,
-    { method: "POST", body: JSON.stringify({ content }), token }
-  );
+  // Response shape per design/api-spec.md POST /conversations/:id/messages.
+  return apiFetch<{
+    userMessage: Message;
+    aiMessage: Message;
+    conversationTypeUpdated: string | null;
+    mirrorSuggestion: unknown;
+    scrollSuggestion: unknown;
+    safetyConcern: boolean;
+  }>(`/conversations/${conversationId}/messages`, {
+    method: "POST",
+    body: JSON.stringify({ content }),
+    token,
+  });
 }

@@ -82,9 +82,9 @@ const hasTags = computed(() => props.tags.length > 0);
     opacity var(--transition-slow);
 }
 
-/* 흐릿 (empty) state */
+/* 흐릿 (empty) state — Whisper standard per design-concept §4.2 (80% opacity) */
 .mirror-area-card:not(.mirror-area-card--filled) {
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 /* 또렷 (filled) state */
@@ -150,7 +150,7 @@ const hasTags = computed(() => props.tags.length > 0);
 .mirror-area-card__empty {
   font-family: var(--font-family-display);
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   margin: 0;
   font-style: italic;
 }

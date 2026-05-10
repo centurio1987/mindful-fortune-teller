@@ -60,10 +60,10 @@ export function useChangeNotification() {
     return "새로운 소식이 있어요";
   }
 
-  function buildLink(type: string, refId: string): string {
-    if (type === "scroll_new_page") return `/scroll/${refId}`;
+  function buildLink(type: string, _refId: string): string {
+    if (type === "scroll_new_page") return "/scroll";
     if (type === "mirror_change") return "/mirror";
-    return "/";
+    return "/today";
   }
 
   return {

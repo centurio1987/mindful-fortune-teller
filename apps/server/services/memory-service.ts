@@ -19,6 +19,11 @@ export function deleteMemory(memoryId: string, userId: string): void {
   memoryRepo.deleteById(memoryId);
 }
 
+/** Deletes every memory owned by the user. Mirror/Scroll content is preserved (api-spec). */
+export function deleteAllMemories(userId: string): number {
+  return memoryRepo.deleteAllByUser(userId);
+}
+
 /** Creates a memory record from a conversation or journal source. */
 export function createMemory(input: {
   userId: string;

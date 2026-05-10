@@ -41,3 +41,64 @@ export async function handleGetUnreadCount(req: BunRequest): Promise<Response> {
   const count = notificationService.getUnreadCount(userId);
   return apiSuccess({ count });
 }
+
+/** GET /api/v1/notifications/settings — fetch the user's notification preferences */
+export async function handleGetNotificationSettings(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  const settings = notificationService.getNotificationSettings(userId);
+  return apiSuccess({ settings });
+}
+
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** PATCH /api/v1/notifications/settings — update the user's notification preferences */
+export async function handleUpdateNotificationSettings(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return apiError("INVALID_INPUT", "Invalid JSON body");
+  }
+
+  if (typeof body !== "object" || body === null) {
+    return apiError("INVALID_INPUT", "Body must be an object");
+  }
+  const b = body as Record<string, unknown>;
+
+  const requireBool = (key: string): boolean | string => {
+    const v = b[key];
+    if (typeof v !== "boolean") return `${key} must be boolean`;
+    return v;
+  };
+
+  const scrollNotification = requireBool("scrollNotification");
+  if (typeof scrollNotification === "string") return apiError("INVALID_INPUT", scrollNotification);
+  const monthlyFortuneNotification = requireBool("monthlyFortuneNotification");
+  if (typeof monthlyFortuneNotification === "string")
+    return apiError("INVALID_INPUT", monthlyFortuneNotification);
+  const yearlyFortuneNotification = requireBool("yearlyFortuneNotification");
+  if (typeof yearlyFortuneNotification === "string")
+    return apiError("INVALID_INPUT", yearlyFortuneNotification);
+  const journalReminderEnabled = requireBool("journalReminderEnabled");
+  if (typeof journalReminderEnabled === "string")
+    return apiError("INVALID_INPUT", journalReminderEnabled);
+
+  const timesRaw = b.journalReminderTimes;
+  if (!Array.isArray(timesRaw)) {
+    return apiError("INVALID_INPUT", "journalReminderTimes must be an array");
+  }
+  if (!timesRaw.every((t): t is string => typeof t === "string" && HHMM_RE.test(t))) {
+    return apiError("INVALID_INPUT", "journalReminderTimes must be HH:MM strings");
+  }
+
+  const settings = notificationService.updateNotificationSettings(userId, {
+    scrollNotification,
+    monthlyFortuneNotification,
+    yearlyFortuneNotification,
+    journalReminderEnabled,
+    journalReminderTimes: timesRaw,
+  });
+  return apiSuccess({ updated: true, settings });
+}

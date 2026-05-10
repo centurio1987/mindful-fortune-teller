@@ -5,6 +5,12 @@ export const ko = {
   // Onboarding
   onboarding: {
     welcome: "마음챙김 포춘텔러에 오신 것을 환영해요",
+    registerTab: "처음이에요",
+    loginTab: "돌아왔어요",
+    emailLabel: "이메일",
+    passwordLabel: "비밀번호",
+    registerSubmit: "시작할게요",
+    loginSubmit: "로그인",
     selectPartner: "당신의 소울메이트를 선택해 주세요",
     selectPartnerHint: "카드를 스와이프해 파트너를 만나보세요",
     choosePartner: "이 파트너와 함께할게요",
