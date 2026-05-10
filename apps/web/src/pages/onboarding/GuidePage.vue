@@ -33,8 +33,13 @@
 
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import * as userApi from "../../api/user.api";
+import { useAuthStore } from "../../stores/auth";
+import { useUserStore } from "../../stores/user";
 
 const router = useRouter();
+const authStore = useAuthStore();
+const userStore = useUserStore();
 
 function allowNotification() {
   // Request browser notification permission (SSR-safe: only in onMounted context, called by user action)
@@ -48,7 +53,18 @@ function skipNotification() {
   void finish();
 }
 
+// S-FC step 7: 마지막 화면에서 온보딩을 확정 종료. 이전 단계가 어떤 이유로 step을
+// 진행시키지 못했더라도 여기서 서버·로컬 모두 'completed'로 맞춰 /today에서
+// 인증 가드가 stale step을 보고 다시 온보딩 처음으로 돌려보내는 회귀를 방지한다.
 async function finish() {
+  if (authStore.accessToken) {
+    try {
+      const result = await userApi.completeOnboarding(authStore.accessToken);
+      userStore.setOnboardingStep(result.onboardingStep);
+    } catch {
+      // 서버 마킹 실패해도 진행은 막지 않는다 — 다음 진입 시 splash가 /me로 재동기화한다.
+    }
+  }
   await router.push("/today");
 }
 </script>

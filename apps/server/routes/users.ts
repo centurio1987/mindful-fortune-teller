@@ -19,6 +19,8 @@ export async function handleGetMe(req: BunRequest): Promise<Response> {
       birthTimeUnknown: user.birthTimeUnknown,
       gender: user.gender,
       onboardingCompleted: user.onboardingCompleted,
+      onboardingStep: user.onboardingStep,
+      mirrorOnboardingVisited: user.mirrorOnboardingVisited,
       speechTonePreference: user.speechTonePreference,
       selectedPartner: null, // populated in Phase 2 B4
     });
@@ -48,6 +50,45 @@ export async function handlePatchMe(req: BunRequest): Promise<Response> {
   } catch (err) {
     const e = err as { code?: ErrorCode; status?: number; message?: string };
     return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Update failed", e.status ?? 500);
+  }
+}
+
+/**
+ * POST /api/v1/users/me/onboarding/mirror-visited
+ * Marks P006 (mirror onboarding) as visited — drives S-FC §이탈·재개:
+ * 다음 진입 시 거울 4영역을 다시 묻지 않고 메인 화면으로 안착시키는 분기 트리거.
+ */
+export async function handleMarkMirrorVisited(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  try {
+    const user = userService.markMirrorOnboardingVisited(userId);
+    return apiSuccess({
+      mirrorOnboardingVisited: user.mirrorOnboardingVisited,
+      onboardingStep: user.onboardingStep,
+    });
+  } catch (err) {
+    const e = err as { code?: ErrorCode; status?: number; message?: string };
+    return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
+  }
+}
+
+/**
+ * POST /api/v1/users/me/onboarding/complete
+ * S-FC step 7 (P009): GuidePage의 "시작하기" 탭 시 호출되는 최종 체크포인트.
+ * 이전 단계들이 어떤 이유로 onboardingStep을 진행시키지 못했어도 여기서 확정으로 completed.
+ */
+export async function handleCompleteOnboarding(req: BunRequest): Promise<Response> {
+  const { userId } = await verifyAuth(req);
+  try {
+    const user = userService.completeOnboarding(userId);
+    return apiSuccess({
+      onboardingStep: user.onboardingStep,
+      onboardingCompleted: user.onboardingCompleted,
+      mirrorOnboardingVisited: user.mirrorOnboardingVisited,
+    });
+  } catch (err) {
+    const e = err as { code?: ErrorCode; status?: number; message?: string };
+    return apiError(e.code ?? "INTERNAL_ERROR", e.message ?? "Failed", e.status ?? 500);
   }
 }
 

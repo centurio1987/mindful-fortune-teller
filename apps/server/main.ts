@@ -50,7 +50,13 @@ import {
   handlePageReaction,
   handleTriggerScroll,
 } from "./routes/scroll";
-import { handleGetMe, handlePatchMe, handlePostBasicInfo } from "./routes/users";
+import {
+  handleCompleteOnboarding,
+  handleGetMe,
+  handleMarkMirrorVisited,
+  handlePatchMe,
+  handlePostBasicInfo,
+} from "./routes/users";
 import { ssrHandler } from "./ssr-app";
 
 const PORT = Number(process.env.PORT ?? 3000);
@@ -71,6 +77,8 @@ Bun.serve({
     // Users
     "/api/v1/users/me": wrapMethods({ GET: handleGetMe, PATCH: handlePatchMe }),
     "/api/v1/users/me/basic-info": wrapMethods({ POST: handlePostBasicInfo }),
+    "/api/v1/users/me/onboarding/mirror-visited": wrapMethods({ POST: handleMarkMirrorVisited }),
+    "/api/v1/users/me/onboarding/complete": wrapMethods({ POST: handleCompleteOnboarding }),
 
     // Partners
     "/api/v1/partners": wrapMethods({ GET: handleGetPartners }),
